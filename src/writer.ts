@@ -1,17 +1,12 @@
-import { saveFile } from './db.ts'
 import { sourcePathLabel } from './desktop.ts'
+import type { ReadingPosition } from './document-tabs.ts'
+import { editorSave, type EditorHost } from './editor-save.ts'
 import { downloadBlob, pickFile } from './ids.ts'
 import { exportDocx, importDocx } from './io.ts'
+import { createOutline } from './outline.ts'
 import { sanitizeHtml } from './sanitize.ts'
-import type { OfficeFile } from './types.ts'
 
-type WriterHost = {
-  file: OfficeFile
-  onBack: () => void
-  onChange: (file: OfficeFile) => void
-}
-
-export function renderWriter(root: HTMLElement, host: WriterHost): () => void {
+export function renderWriter(root: HTMLElement, host: EditorHost, position: ReadingPosition = {}): () => void {
   const file = host.file
   if (!file.writer) file.writer = { html: '<p><br></p>' }
 
@@ -36,6 +31,9 @@ export function renderWriter(root: HTMLElement, host: WriterHost): () => void {
           <option value="h1">标题 1</option>
           <option value="h2">标题 2</option>
           <option value="h3">标题 3</option>
+          <option value="h4">标题 4</option>
+          <option value="h5">标题 5</option>
+          <option value="h6">标题 6</option>
         </select>
         <button data-cmd="bold"><b>加粗</b></button>
         <button data-cmd="italic"><i>斜体</i></button>
@@ -64,27 +62,34 @@ export function renderWriter(root: HTMLElement, host: WriterHost): () => void {
   pathEl.textContent = sourcePathLabel(file)
   paper.innerHTML = sanitizeHtml(file.writer.html)
 
-  let timer = 0
-  const persist = async () => {
-    file.title = titleInput.value.trim() || '未命名文档'
-    file.writer = { html: sanitizeHtml(paper.innerHTML) }
-    saveState.textContent = '保存中…'
-    try {
-      await saveFile(file)
-      host.onChange(file)
-      saveState.textContent = '已保存'
-    } catch (err) {
-      saveState.textContent = '保存失败'
-      throw err
+  const wrap = paper.parentElement!
+  const outline = createOutline(root, wrap, position)
+  wrap.scrollTop = position.top ?? 0
+  let headings: { node: HTMLElement; title: string }[] = []
+  const refreshHeadings = () => {
+    const next = [...paper.querySelectorAll<HTMLElement>('h1,h2,h3,h4,h5,h6')]
+      .map(node => ({ node, title: node.textContent.trim() }))
+      .filter(item => item.title)
+    outline.hint(next.length ? '' : '暂无标题。选中段落，在工具栏中设置“标题 1”等样式，即可生成目录。')
+    if (next.length === headings.length && next.every(({ node, title }, i) =>
+      headings[i].node === node && headings[i].title === title)) return
+    headings = next
+    outline.list.replaceChildren()
+    for (const { node, title } of headings) {
+      outline.add(title, Number(node.tagName[1]) - 1, () => {
+        node.scrollIntoView({ block: 'start' })
+        return true
+      })
     }
   }
-  const schedule = () => {
-    saveState.textContent = '未保存'
-    window.clearTimeout(timer)
-    timer = window.setTimeout(() => {
-      void persist()
-    }, 400)
-  }
+  refreshHeadings()
+  const observer = new MutationObserver(refreshHeadings)
+  observer.observe(paper, { subtree: true, childList: true, characterData: true })
+
+  const { persist, schedule } = editorSave(host, saveState, () => {
+    file.title = titleInput.value.trim() || '未命名文档'
+    file.writer = { html: sanitizeHtml(paper.innerHTML) }
+  })
 
   const cmd = (name: string, value?: string) => {
     paper.focus()
@@ -110,6 +115,7 @@ export function renderWriter(root: HTMLElement, host: WriterHost): () => void {
         if (!picked) return
         const reader = new FileReader()
         reader.onload = () => {
+          if (!paper.isConnected) return
           cmd('insertHTML', `<img src="${String(reader.result)}" alt="插图" />`)
         }
         reader.readAsDataURL(picked)
@@ -124,12 +130,11 @@ export function renderWriter(root: HTMLElement, host: WriterHost): () => void {
 
   root.querySelector('.topbar')!.addEventListener('click', (ev) => {
     const act = (ev.target as HTMLElement).closest('button')?.getAttribute('data-act')
-    if (act === 'back') {
-      void persist().then(host.onBack)
-    }
+    if (act === 'back') host.onBack()
     if (act === 'save') void persist()
     if (act === 'export') {
-      void persist().then(async () => {
+      void persist().then(async saved => {
+        if (!saved) return
         const blob = await exportDocx(file.writer!, file.title)
         downloadBlob(blob, `${file.title}.docx`)
       })
@@ -138,7 +143,9 @@ export function renderWriter(root: HTMLElement, host: WriterHost): () => void {
       void pickFile('.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document').then(async (picked) => {
         if (!picked) return
         const imported = await importDocx(await picked.arrayBuffer())
+        if (!paper.isConnected) return
         paper.innerHTML = imported.html
+        wrap.scrollTop = 0
         file.title = picked.name.replace(/\.docx$/i, '') || file.title
         titleInput.value = file.title
         schedule()
@@ -159,8 +166,9 @@ export function renderWriter(root: HTMLElement, host: WriterHost): () => void {
   window.addEventListener('keydown', onKey)
 
   return () => {
-    window.clearTimeout(timer)
+    position.top = wrap.scrollTop
+    observer.disconnect()
+    outline.dispose()
     window.removeEventListener('keydown', onKey)
-    void persist()
   }
 }

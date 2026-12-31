@@ -7,13 +7,18 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "test": "npm run test:phone && node tests/navigation.mjs && node tests/image-gestures.mjs",
+    "test:phone": "npm run build && node tests/phone.mjs",
     "preview": "vite preview",
     "tauri": "tauri",
     "desktop:dev": "tauri dev",
-    "desktop:build": "tauri build"
+    "desktop:build": "tauri build",
+    "android:dev": "tauri android dev",
+    "android:debug": "tauri android build --debug --apk --target aarch64"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.1",
+    "playwright": "^1.66.1",
     "typescript": "~7.1.2",
     "vite": "^8.4.5"
   },

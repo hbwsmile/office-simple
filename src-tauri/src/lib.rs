@@ -1,14 +1,16 @@
-use serde::Serialize;
 use serde_json::Value;
-use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
-use tauri::{Emitter, Manager};
+use tauri::Manager;
+#[cfg(desktop)]
+use {serde::Serialize, std::collections::HashSet, std::sync::Mutex, tauri::Emitter};
 
+#[cfg(desktop)]
 struct OpenQueue(Mutex<Vec<String>>);
+#[cfg(desktop)]
 struct AllowedWrites(Mutex<HashSet<PathBuf>>);
 
+#[cfg(desktop)]
 #[derive(Serialize)]
 struct DiskFile {
   path: String,
@@ -68,6 +70,7 @@ fn is_store_file(path: &Path) -> bool {
   lower.ends_with(".qj") || lower.ends_with(".qj.json")
 }
 
+#[cfg(desktop)]
 fn allowed_open_path(path: &Path) -> bool {
   if is_store_file(path) {
     return true;
@@ -85,6 +88,7 @@ fn allowed_open_path(path: &Path) -> bool {
   )
 }
 
+#[cfg(desktop)]
 fn normalize_path(path: &str) -> Result<PathBuf, String> {
   let mut raw = path.trim().trim_matches('"').to_string();
   if let Some(stripped) = raw.strip_prefix("file:///") {
@@ -105,6 +109,7 @@ fn normalize_path(path: &str) -> Result<PathBuf, String> {
   }
 }
 
+#[cfg(desktop)]
 fn collect_open_paths<I, S>(args: I) -> Vec<String>
 where
   I: IntoIterator<Item = S>,
@@ -125,6 +130,7 @@ where
   files
 }
 
+#[cfg(desktop)]
 fn queue_open_paths(app: &tauri::AppHandle, paths: Vec<String>) {
   if paths.is_empty() {
     return;
@@ -207,6 +213,7 @@ fn storage_dir(app: tauri::AppHandle) -> Result<String, String> {
   Ok(files_dir(&app)?.to_string_lossy().into_owned())
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 fn take_opened_files(app: tauri::AppHandle) -> Result<Vec<String>, String> {
   let state = app.state::<OpenQueue>();
@@ -214,6 +221,7 @@ fn take_opened_files(app: tauri::AppHandle) -> Result<Vec<String>, String> {
   Ok(std::mem::take(&mut *queue))
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 fn read_disk_file(app: tauri::AppHandle, path: String) -> Result<DiskFile, String> {
   let resolved = normalize_path(&path)?;
@@ -235,6 +243,7 @@ fn read_disk_file(app: tauri::AppHandle, path: String) -> Result<DiskFile, Strin
   })
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 fn write_disk_file(app: tauri::AppHandle, path: String, bytes: Vec<u8>) -> Result<(), String> {
   let resolved = normalize_path(&path)?;
@@ -256,17 +265,44 @@ fn write_disk_file(app: tauri::AppHandle, path: String, bytes: Vec<u8>) -> Resul
   Ok(())
 }
 
+// Android document providers return content:// URIs, not filesystem paths.
+// Never accept a write destination from the webview.
+#[cfg(target_os = "android")]
+#[tauri::command]
+async fn export_document(app: tauri::AppHandle, filename: String, mime: String, bytes: Vec<u8>) -> Result<(), String> {
+  use std::io::Write;
+  use tauri_plugin_dialog::DialogExt;
+  use tauri_plugin_fs::{FsExt, OpenOptions};
+
+  let Some(uri) = app.dialog().file()
+    .set_file_name(filename)
+    .add_filter("文件", &[mime.as_str()])
+    .blocking_save_file() else {
+    return Ok(());
+  };
+  let mut options = OpenOptions::new();
+  options.read(false).write(true).truncate(true);
+  app.fs().open(uri, options)
+    .and_then(|mut output| output.write_all(&bytes))
+    .map_err(|err| err.to_string())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-  let startup_files = collect_open_paths(std::env::args().skip(1));
-
-  tauri::Builder::default()
+  let builder = tauri::Builder::default();
+  #[cfg(desktop)]
+  let builder = builder
     .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
       let paths = collect_open_paths(argv.into_iter().skip(1));
       queue_open_paths(app, paths);
     }))
-    .manage(OpenQueue(Mutex::new(startup_files)))
-    .manage(AllowedWrites(Mutex::new(HashSet::new())))
+    .manage(OpenQueue(Mutex::new(collect_open_paths(std::env::args().skip(1)))))
+    .manage(AllowedWrites(Mutex::new(HashSet::new())));
+  #[cfg(target_os = "android")]
+  let builder = builder
+    .plugin(tauri_plugin_fs::init())
+    .plugin(tauri_plugin_dialog::init());
+  builder
     .setup(|app| {
       if cfg!(debug_assertions) {
         app.handle().plugin(
@@ -283,8 +319,13 @@ pub fn run() {
       save_file,
       delete_file,
       storage_dir,
+      #[cfg(target_os = "android")]
+      export_document,
+      #[cfg(desktop)]
       take_opened_files,
+      #[cfg(desktop)]
       read_disk_file,
+      #[cfg(desktop)]
       write_disk_file
     ])
     .run(tauri::generate_context!())

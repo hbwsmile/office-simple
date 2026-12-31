@@ -1,5 +1,13 @@
-export function isDesktopApp(): boolean {
+export function isNativeApp(): boolean {
   return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
+}
+
+export function isAndroidApp(): boolean {
+  return isNativeApp() && /Android/i.test(navigator.userAgent)
+}
+
+export function isDesktopApp(): boolean {
+  return isNativeApp() && !isAndroidApp()
 }
 
 export async function desktopInvoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {

@@ -1,4 +1,4 @@
-import { desktopInvoke, isDesktopApp } from './desktop.ts'
+import { desktopInvoke, isDesktopApp, isNativeApp } from './desktop.ts'
 import type { FileKind, OfficeFile, SheetDoc, SlidesDoc, WriterDoc } from './types.ts'
 import { now, uid } from './ids.ts'
 import { exportDocx, exportPptx, exportXlsx } from './io.ts'
@@ -80,7 +80,7 @@ export function emptySlides(): SlidesDoc {
 }
 
 export async function listFiles(): Promise<OfficeFile[]> {
-  if (isDesktopApp()) {
+  if (isNativeApp()) {
     const files = await desktopInvoke<OfficeFile[]>('list_files')
     return files.sort((a, b) => b.updatedAt - a.updatedAt)
   }
@@ -97,7 +97,7 @@ export async function listFiles(): Promise<OfficeFile[]> {
 }
 
 export async function getFile(id: string): Promise<OfficeFile | undefined> {
-  if (isDesktopApp()) {
+  if (isNativeApp()) {
     const file = await desktopInvoke<OfficeFile | null>('get_file', { id })
     return file ?? undefined
   }
@@ -132,9 +132,9 @@ async function writeBackSource(file: OfficeFile): Promise<void> {
 export async function saveFile(file: OfficeFile): Promise<void> {
   const next = { ...file, updatedAt: now() }
   file.updatedAt = next.updatedAt
-  if (isDesktopApp()) {
+  if (isNativeApp()) {
     await desktopInvoke('save_file', { file: next })
-    await writeBackSource(next)
+    if (isDesktopApp()) await writeBackSource(next)
     return
   }
   const db = await openDb()
@@ -144,7 +144,7 @@ export async function saveFile(file: OfficeFile): Promise<void> {
 }
 
 export async function deleteFile(id: string): Promise<void> {
-  if (isDesktopApp()) {
+  if (isNativeApp()) {
     await desktopInvoke('delete_file', { id })
     return
   }

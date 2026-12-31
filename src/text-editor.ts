@@ -1,13 +1,8 @@
-import { saveFile } from './db.ts'
 import { sourcePathLabel } from './desktop.ts'
-import { escapeHtml } from './ids.ts'
-import type { OfficeFile } from './types.ts'
-
-type TextHost = {
-  file: OfficeFile
-  onBack: () => void
-  onChange: (file: OfficeFile) => void
-}
+import { editorSave, type EditorHost } from './editor-save.ts'
+import { downloadBlob, escapeHtml } from './ids.ts'
+import { mimeOf } from './media.ts'
+import { encodeTextBytes, isTextFormat } from './text-codec.ts'
 
 function inlineMarkdown(text: string): string {
   return escapeHtml(text)
@@ -73,7 +68,7 @@ function renderMarkdown(source: string): string {
   return html.join('\n')
 }
 
-export function renderText(root: HTMLElement, host: TextHost): () => void {
+export function renderText(root: HTMLElement, host: EditorHost): () => void {
   const file = host.file
   if (!file.textDoc) file.textDoc = { text: '', encoding: 'utf-8' }
   const isMarkdown = file.sourceFormat === 'md'
@@ -87,6 +82,7 @@ export function renderText(root: HTMLElement, host: TextHost): () => void {
         <span class="save-path" data-path></span>
         <div class="spacer"></div>
         ${isMarkdown ? '<button class="ghost" data-act="preview">预览</button>' : ''}
+        <button class="ghost" data-act="export">导出文本</button>
         <button class="primary" data-act="save">保存</button>
       </header>
       <div class="text-wrap">
@@ -105,30 +101,12 @@ export function renderText(root: HTMLElement, host: TextHost): () => void {
   pathEl.textContent = sourcePathLabel(file)
   editor.value = file.textDoc.text
 
-  let timer = 0
   let showingPreview = false
 
-  const persist = async () => {
+  const { persist, schedule } = editorSave(host, saveState, () => {
     file.title = titleInput.value.trim() || '未命名文本'
     file.textDoc = { text: editor.value, encoding: file.textDoc?.encoding ?? 'utf-8' }
-    saveState.textContent = '保存中…'
-    try {
-      await saveFile(file)
-      host.onChange(file)
-      saveState.textContent = '已保存'
-    } catch (err) {
-      saveState.textContent = '保存失败'
-      throw err
-    }
-  }
-
-  const schedule = () => {
-    saveState.textContent = '未保存'
-    window.clearTimeout(timer)
-    timer = window.setTimeout(() => {
-      void persist()
-    }, 400)
-  }
+  })
 
   const showPreview = (on: boolean) => {
     showingPreview = on
@@ -140,12 +118,14 @@ export function renderText(root: HTMLElement, host: TextHost): () => void {
 
   editor.addEventListener('input', schedule)
   titleInput.addEventListener('input', schedule)
-  root.querySelector('[data-act="back"]')!.addEventListener('click', () => {
-    window.clearTimeout(timer)
-    void persist().finally(() => host.onBack())
+  root.querySelector('[data-act="back"]')!.addEventListener('click', host.onBack)
+  root.querySelector('[data-act="export"]')!.addEventListener('click', async () => {
+    if (!await persist()) return
+    const format = file.sourceFormat && isTextFormat(file.sourceFormat) ? file.sourceFormat : 'txt'
+    const bytes = encodeTextBytes(editor.value, file.textDoc!.encoding)
+    await downloadBlob(new Blob([bytes.slice()], { type: mimeOf(format) }), `${file.title}.${format}`)
   })
   root.querySelector('[data-act="save"]')!.addEventListener('click', () => {
-    window.clearTimeout(timer)
     void persist()
   })
   previewBtn?.addEventListener('click', () => showPreview(!showingPreview))
@@ -153,14 +133,12 @@ export function renderText(root: HTMLElement, host: TextHost): () => void {
   const onKey = (ev: KeyboardEvent) => {
     if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 's') {
       ev.preventDefault()
-      window.clearTimeout(timer)
       void persist()
     }
   }
   window.addEventListener('keydown', onKey)
 
   return () => {
-    window.clearTimeout(timer)
     window.removeEventListener('keydown', onKey)
   }
 }
