@@ -227,7 +227,22 @@ try {
   await desktop.waitForSelector('.pdf-stage')
   await desktop.evaluate(() => window.reopen('C:\\阅读.docx'))
   await desktop.locator('.paper').getByText('应写回原始文档').waitFor()
-  console.log('✓ Desktop IPC contract: open multiple files, explicit save writes back, reopen shows disk content')
+  await desktop.evaluate(() => {
+    const base = window.__TAURI_INTERNALS__.invoke.bind(window.__TAURI_INTERNALS__)
+    window.__TAURI_INTERNALS__.invoke = async (cmd, args) => {
+      if (cmd === 'write_disk_file') throw '原件为只读'
+      return base(cmd, args)
+    }
+  })
+  await desktop.fill('.paper', '写回失败仍可使用')
+  const writeBackDialog = desktop.waitForEvent('dialog')
+  await desktop.click('button[data-act="save"]')
+  const writeBackAlert = await writeBackDialog
+  assert.match(writeBackAlert.message(), /写回原件失败/)
+  await writeBackAlert.accept()
+  await desktop.click('.tab-open:has-text("日程")')
+  await desktop.waitForSelector('.pdf-stage canvas')
+  console.log('✓ Desktop IPC contract: open multiple files, explicit save writes back, write-back failure keeps editing')
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

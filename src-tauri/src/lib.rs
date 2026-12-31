@@ -91,22 +91,11 @@ fn allowed_open_path(path: &Path) -> bool {
 }
 
 #[cfg(desktop)]
-fn decode_path_percent_encoding(input: &str) -> String {
-  let bytes = input.as_bytes();
-  let mut out = Vec::with_capacity(bytes.len());
-  let mut i = 0;
-  while i < bytes.len() {
-    if bytes[i] == b'%' && i + 2 < bytes.len() {
-      if let Ok(byte) = u8::from_str_radix(&input[i + 1..i + 3], 16) {
-        out.push(byte);
-        i += 3;
-        continue;
-      }
-    }
-    out.push(bytes[i]);
-    i += 1;
-  }
-  String::from_utf8_lossy(&out).into_owned()
+fn path_from_file_url(raw: &str) -> Result<PathBuf, String> {
+  use url::Url;
+  let url = Url::parse(raw.trim()).map_err(|err| err.to_string())?;
+  url.to_file_path()
+    .map_err(|_| "无法解析 file: 地址".into())
 }
 
 #[cfg(desktop)]
@@ -115,8 +104,8 @@ fn strip_extended_path_prefix(path: PathBuf) -> PathBuf {
   let Some(stripped) = text.strip_prefix(r"\\?\") else {
     return path;
   };
-  if stripped.len() >= 4 && stripped[..4].eq_ignore_ascii_case("UNC\\") {
-    PathBuf::from(format!(r"\\{}", stripped))
+  if stripped.len() > 4 && stripped[..4].eq_ignore_ascii_case("UNC\\") {
+    PathBuf::from(format!(r"\\{}", &stripped[4..]))
   } else {
     PathBuf::from(stripped)
   }
@@ -124,15 +113,12 @@ fn strip_extended_path_prefix(path: PathBuf) -> PathBuf {
 
 #[cfg(desktop)]
 fn normalize_path(path: &str, cwd: Option<&Path>) -> Result<PathBuf, String> {
-  let mut raw = path.trim().trim_matches('"').to_string();
-  if let Some(stripped) = raw.strip_prefix("file:///") {
-    raw = decode_path_percent_encoding(stripped).replace('/', "\\");
-  } else if let Some(stripped) = raw.strip_prefix("file://") {
-    raw = decode_path_percent_encoding(stripped).replace('/', "\\");
+  let trimmed = path.trim().trim_matches('"');
+  let mut parsed = if trimmed.to_ascii_lowercase().starts_with("file:") {
+    path_from_file_url(trimmed)?
   } else {
-    raw = decode_path_percent_encoding(&raw);
-  }
-  let mut parsed = PathBuf::from(&raw);
+    PathBuf::from(trimmed)
+  };
   if parsed.is_relative() {
     let Some(base) = cwd else {
       return Err("相对路径需要发送方工作目录".into());

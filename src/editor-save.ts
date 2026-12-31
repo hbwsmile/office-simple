@@ -62,9 +62,9 @@ export function editorSave(host: EditorHost, state: HTMLElement, readEditor: () 
       return true
     } catch (error) {
       console.error(error)
-      state.textContent = '写回失败'
+      state.textContent = '已保存（原件未更新）'
       alert(userErrorMessage(error, '写回原件失败'))
-      return false
+      return true
     }
   }
   const schedule = () => {
