@@ -102,6 +102,11 @@ export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
       <div class="present-layer hidden" data-present>
         <div class="present-stage" data-present-stage></div>
         <div class="present-hint">方向键翻页，Esc 退出</div>
+        <div class="present-controls">
+          <button class="ghost" data-act="previous">上一页</button>
+          <button class="ghost" data-act="next">下一页</button>
+          <button class="ghost" data-act="stop">退出</button>
+        </div>
       </div>
     </div>
   `
@@ -148,7 +153,7 @@ export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
     node.style.height = `${el.h}%`
     node.style.background = el.fill
     node.style.color = el.color
-    node.style.fontSize = `${el.fontSize}px`
+    node.style.setProperty('--slide-size', String(el.fontSize))
     node.style.fontWeight = el.bold ? '700' : '400'
     node.style.textAlign = el.align
     if (el.kind === 'triangle') node.style.clipPath = 'polygon(50% 0, 100% 100%, 0 100%)'
@@ -163,7 +168,9 @@ export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
         el.text = text.textContent ?? ''
         schedule()
       })
-      text.addEventListener('mousedown', (ev) => ev.stopPropagation())
+      text.addEventListener('pointerdown', (ev) => {
+        if (ev.pointerType === 'mouse' && selected === el.id) ev.stopPropagation()
+      })
     }
     node.append(text)
     if (editable && selected === el.id) {
@@ -176,11 +183,12 @@ export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
 
   const paintStage = (target: HTMLElement, editable: boolean, slide = current()) => {
     target.style.background = slide.background
-    target.replaceChildren(...slide.elements.map((el) => drawEl(el, editable && slide === current())))
+    target.replaceChildren(...slide.elements.map((el) => drawEl(el, editable)))
   }
 
   const scrollToCurrent = () => {
     stageWrap.querySelector<HTMLElement>(`[data-index="${index}"]`)?.scrollIntoView({ block: 'nearest' })
+    list.querySelector('.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }
 
   const paint = (scroll = false) => {
@@ -189,7 +197,8 @@ export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
       ...doc.slides.map((slide, i) => {
         const btn = document.createElement('button')
         btn.className = `thumb${i === index ? ' active' : ''}`
-        btn.innerHTML = `<span>${i + 1}</span><em>${slide.elements.find((el) => el.text)?.text || '空白幻灯片'}</em>`
+        btn.innerHTML = `<span>${i + 1}</span><em></em>`
+        btn.querySelector('em')!.textContent = slide.elements.find((el) => el.text)?.text || '空白幻灯片'
         btn.onclick = () => {
           index = i
           selected = null
@@ -220,6 +229,7 @@ export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
   }
 
   const syncActiveFromScroll = () => {
+    if (stageWrap.contains(document.activeElement)) return
     const stages = [...stageWrap.querySelectorAll<HTMLElement>('.stage')]
     if (!stages.length) return
     const wrapRect = stageWrap.getBoundingClientRect()
@@ -242,7 +252,8 @@ export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
 
   stageWrap.addEventListener('scroll', syncActiveFromScroll, { passive: true })
 
-  stageWrap.addEventListener('mousedown', (ev) => {
+  stageWrap.addEventListener('pointerdown', (ev) => {
+    if (!ev.isPrimary || ev.button !== 0) return
     const stage = (ev.target as HTMLElement).closest<HTMLElement>('.stage')
     if (!stage) return
     const stageIndex = Number(stage.dataset.index)
@@ -266,7 +277,8 @@ export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
     const startY = ev.clientY
     const orig = { x: el.x, y: el.y, w: el.w, h: el.h }
     let dragged = false
-    const move = (e: MouseEvent) => {
+    const move = (e: PointerEvent) => {
+      if (e.pointerId !== ev.pointerId) return
       const dxPx = e.clientX - startX
       const dyPx = e.clientY - startY
       if (!handle && Math.hypot(dxPx, dyPx) < 4) return
@@ -288,19 +300,25 @@ export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
         live.style.height = `${el.h}%`
       }
     }
-    const up = () => {
-      window.removeEventListener('mousemove', move)
-      window.removeEventListener('mouseup', up)
-      paint()
-      if (dragged) schedule()
-      if (!dragged && el.kind === 'text') {
-        const editable = stage.querySelector<HTMLElement>(`:scope > [data-id="${el.id}"] .slide-el-text`)
-        editable?.focus()
-      }
+    const up = (e: PointerEvent) => {
+      if (e.pointerId !== ev.pointerId) return
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+      if (!dragged && el.kind === 'text' && e.type !== 'pointercancel') {
+        node.querySelector<HTMLElement>('.slide-el-text')?.focus()
+      } else if (dragged) schedule()
     }
-    window.addEventListener('mousemove', move)
-    window.addEventListener('mouseup', up)
-    stage.querySelectorAll(':scope > .slide-el').forEach((item) => item.classList.toggle('selected', (item as HTMLElement).dataset.id === selected))
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
+    stageWrap.querySelectorAll('.slide-el').forEach((item) => item.classList.toggle('selected', item === node))
+    if (!handle) {
+      stageWrap.querySelector('.resize-handle')?.remove()
+      const grip = document.createElement('span')
+      grip.className = 'resize-handle'
+      node.append(grip)
+    }
   })
 
   const startPresent = () => {
@@ -366,7 +384,7 @@ export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
       current().elements = current().elements.filter((el) => el.id !== selected)
       selected = null
     }
-    paint()
+    paint(true)
     schedule()
   })
 
@@ -414,10 +432,13 @@ export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
     }
   })
 
-  presentLayer.addEventListener('click', () => {
-    if (index < doc.slides.length - 1) index += 1
+  presentLayer.addEventListener('click', (ev) => {
+    const action = (ev.target as HTMLElement).closest('button')?.dataset.act
+    if (action === 'stop') stopPresent()
+    else if (action === 'previous') index = Math.max(0, index - 1)
+    else if (index < doc.slides.length - 1) index += 1
     else stopPresent()
-    paint()
+    paint(true)
   })
 
   titleInput.addEventListener('input', schedule)

@@ -1,10 +1,7 @@
-import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist'
 import type { PDFDocumentLoadingTask, PDFDocumentProxy, RenderTask } from 'pdfjs-dist'
-import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
+import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'
 import { dataUrlToBytes } from './media.ts'
 import type { OfficeFile } from './types.ts'
-
-GlobalWorkerOptions.workerSrc = workerUrl
 
 type ViewerHost = {
   file: OfficeFile
@@ -50,8 +47,15 @@ export function renderPdf(root: HTMLElement, host: ViewerHost): () => void {
   let scale = 1
   let fitWidth = true
   let renderGen = 0
-  const tasks: RenderTask[] = []
+  let observer: IntersectionObserver | undefined
+  const tasks = new Map<HTMLCanvasElement, RenderTask>()
   let closed = false
+
+  const cancelRendering = () => {
+    observer?.disconnect()
+    for (const task of tasks.values()) task.cancel()
+    tasks.clear()
+  }
 
   const setStatus = (text: string) => {
     status.hidden = false
@@ -84,12 +88,10 @@ export function renderPdf(root: HTMLElement, host: ViewerHost): () => void {
   const draw = async () => {
     if (!pdf || closed) return
     const gen = ++renderGen
-    for (const task of tasks) task.cancel()
-    tasks.length = 0
+    cancelRendering()
     const nextScale = await usedScale()
     if (gen !== renderGen || closed || !pdf) return
     scale = nextScale
-    const outputScale = window.devicePixelRatio || 1
     const scrollRatio = stage.scrollHeight > 0 ? stage.scrollTop / stage.scrollHeight : 0
     const doc = pdf
     const prepared = await Promise.all(
@@ -100,38 +102,43 @@ export function renderPdf(root: HTMLElement, host: ViewerHost): () => void {
     )
     if (gen !== renderGen || closed) return
     pages.replaceChildren()
-    const jobs = prepared.map(({ page, viewport }) => {
+    // Reserve the full scroll range, but only keep nearby pages in GPU memory.
+    observer = new IntersectionObserver(entries => {
+      if (closed || gen !== renderGen) return
+      for (const entry of entries) {
+        const canvas = entry.target as HTMLCanvasElement
+        if (!entry.isIntersecting) {
+          tasks.get(canvas)?.cancel()
+          tasks.delete(canvas)
+          canvas.width = canvas.height = 0
+          continue
+        }
+        const { page, viewport } = prepared[Number(canvas.dataset.index)]
+        const outputScale = Math.min(window.devicePixelRatio || 1, Math.sqrt(8_000_000 / (viewport.width * viewport.height)))
+        canvas.width = Math.floor(viewport.width * outputScale)
+        canvas.height = Math.floor(viewport.height * outputScale)
+        // pdf.js applies this transform; scaling the context too would clip at DPR².
+        const transform = outputScale !== 1 ? [outputScale, 0, 0, outputScale, 0, 0] : undefined
+        const task = page.render({ canvas, viewport, transform })
+        tasks.set(canvas, task)
+        void task.promise.catch(err => {
+          if (tasks.get(canvas) === task && err.name !== 'RenderingCancelledException') setStatus('无法显示页面')
+        })
+      }
+    }, { root: stage, rootMargin: '75% 0px' })
+    prepared.forEach(({ viewport }, index) => {
       const canvas = document.createElement('canvas')
-      canvas.width = Math.floor(viewport.width * outputScale)
-      canvas.height = Math.floor(viewport.height * outputScale)
+      canvas.dataset.index = String(index)
+      canvas.width = canvas.height = 0
       canvas.style.width = `${Math.floor(viewport.width)}px`
       canvas.style.height = `${Math.floor(viewport.height)}px`
-      const context = canvas.getContext('2d')
-      if (context) {
-        context.setTransform(1, 0, 0, 1, 0, 0)
-        context.fillStyle = '#ffffff'
-        context.fillRect(0, 0, canvas.width, canvas.height)
-      }
       pages.append(canvas)
-      // pdf.js applies this transform itself. Do not also scale the canvas context,
-      // or high-DPI screens paint the page at DPR² and clip the right edge.
-      const transform = outputScale !== 1 ? [outputScale, 0, 0, outputScale, 0, 0] : undefined
-      const task = page.render({ canvas, viewport, transform })
-      tasks.push(task)
-      return task.promise
+      observer!.observe(canvas)
     })
     status.hidden = true
     pages.hidden = false
     pageLabel.textContent = `共 ${doc.numPages} 页`
     stage.scrollTop = scrollRatio * stage.scrollHeight
-    try {
-      await Promise.all(jobs)
-    } catch (err) {
-      if (closed || gen !== renderGen) return
-      if (err && typeof err === 'object' && 'name' in err && err.name === 'RenderingCancelledException') return
-      setStatus('无法显示页面')
-      return
-    }
     if (fitWidth && !closed && gen === renderGen) {
       const fitted = await usedScale()
       if (Math.abs(fitted - scale) > 0.005) {
@@ -147,6 +154,9 @@ export function renderPdf(root: HTMLElement, host: ViewerHost): () => void {
       return
     }
     try {
+      const { getDocument, GlobalWorkerOptions } = await import('pdfjs-dist/legacy/build/pdf.mjs')
+      if (closed) return
+      GlobalWorkerOptions.workerSrc = workerUrl
       loading = getDocument({ data: dataUrlToBytes(dataUrl) })
       pdf = await loading.promise
       if (closed) {
@@ -163,12 +173,12 @@ export function renderPdf(root: HTMLElement, host: ViewerHost): () => void {
   root.querySelector('[data-act="back"]')!.addEventListener('click', () => host.onBack())
   root.querySelector('[data-act="zoom-out"]')!.addEventListener('click', () => {
     fitWidth = false
-    scale = Math.max(0.4, scale - 0.15)
+    scale = Math.max(0.05, scale / 1.25)
     void draw()
   })
   root.querySelector('[data-act="zoom-in"]')!.addEventListener('click', () => {
     fitWidth = false
-    scale = Math.min(3, scale + 0.15)
+    scale = Math.min(5, scale * 1.25)
     void draw()
   })
   root.querySelector('[data-act="fit"]')!.addEventListener('click', () => {
@@ -187,7 +197,7 @@ export function renderPdf(root: HTMLElement, host: ViewerHost): () => void {
     closed = true
     renderGen += 1
     window.removeEventListener('resize', onResize)
-    for (const task of tasks) task.cancel()
+    cancelRendering()
     void loading?.destroy()
   }
 }

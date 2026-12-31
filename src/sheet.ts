@@ -43,7 +43,7 @@ export function renderSheet(root: HTMLElement, host: SheetHost): () => void {
       </div>
       <div class="formula-bar">
         <span class="cell-ref" data-ref>A1</span>
-        <input data-formula placeholder="输入内容或公式，例如 =SUM(A1:A3)" />
+        <input data-formula enterkeyhint="next" autocomplete="off" placeholder="输入内容或公式，例如 =SUM(A1:A3)" />
       </div>
       <div class="grid-wrap" data-grid></div>
     </div>
@@ -142,10 +142,19 @@ export function renderSheet(root: HTMLElement, host: SheetHost): () => void {
   grid.addEventListener('mousedown', (ev) => {
     const td = (ev.target as HTMLElement).closest('td')
     if (!td) return
+    // A tap synthesizes mousedown after scrolling has been ruled out. Commit
+    // to the old address before blur or selection can change it.
+    ev.preventDefault()
+    if (editing) commitFormula()
+    const sameCell = td.dataset.addr === refEl.textContent
     sel = { col: Number(td.dataset.col), row: Number(td.dataset.row) }
     editing = false
     paint()
-    formulaInput.focus()
+    if (sameCell || !matchMedia('(pointer: coarse)').matches || document.activeElement === formulaInput) {
+      editing = true
+      formulaInput.focus({ preventScroll: true })
+      formulaInput.select()
+    }
   })
 
   grid.addEventListener('dblclick', (ev) => {
@@ -160,11 +169,15 @@ export function renderSheet(root: HTMLElement, host: SheetHost): () => void {
     editing = true
   })
   formulaInput.addEventListener('keydown', (ev) => {
+    if (ev.isComposing) return
     if (ev.key === 'Enter') {
       ev.preventDefault()
       commitFormula()
       sel.row = Math.min(doc.rows - 1, sel.row + 1)
       paint()
+      editing = true
+      formulaInput.select()
+      grid.querySelector('.selected')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
     }
     if (ev.key === 'Escape') {
       editing = false
@@ -267,6 +280,7 @@ export function renderSheet(root: HTMLElement, host: SheetHost): () => void {
   paint()
 
   return () => {
+    if (editing) commitFormula()
     window.clearTimeout(timer)
     window.removeEventListener('keydown', onKey)
     void persist()

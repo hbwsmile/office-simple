@@ -11,10 +11,6 @@ type DiskFile = {
   bytes: number[]
 }
 
-function bytesOf(disk: DiskFile): ArrayBuffer {
-  return new Uint8Array(disk.bytes).buffer
-}
-
 export async function openDiskPath(path: string): Promise<OfficeFile> {
   const disk = await desktopInvoke<DiskFile>('read_disk_file', { path })
   const format = formatFromName(disk.name)
@@ -45,17 +41,23 @@ export async function openDiskPath(path: string): Promise<OfficeFile> {
       sourcePath: disk.path,
     })
   }
+  return importOfficeFile(disk.name, new Uint8Array(disk.bytes).buffer, disk.path)
+}
+
+export async function importOfficeFile(name: string, buffer: ArrayBuffer, sourcePath?: string): Promise<OfficeFile> {
+  const format = formatFromName(name)
+  if (format !== 'docx' && format !== 'xlsx' && format !== 'pptx') throw new Error('请选择 DOCX、XLSX 或 PPTX 文件')
   const kind = format === 'docx' ? 'writer' : format === 'xlsx' ? 'sheet' : 'slides'
+  const stamp = now()
   const file: OfficeFile = {
     id: uid(kind),
     kind,
-    title: titleFromName(disk.name),
+    title: titleFromName(name),
     createdAt: stamp,
     updatedAt: stamp,
-    sourcePath: disk.path,
+    sourcePath,
     sourceFormat: format,
   }
-  const buffer = bytesOf(disk)
   if (format === 'docx') file.writer = await importDocx(buffer)
   if (format === 'xlsx') file.sheet = await importXlsx(buffer)
   if (format === 'pptx') file.slides = await importPptx(buffer)

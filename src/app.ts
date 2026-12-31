@@ -1,4 +1,5 @@
 import { getFile } from './db.ts'
+import { isAndroidApp } from './desktop.ts'
 import { renderHome } from './home.ts'
 import { renderImage } from './image-viewer.ts'
 import { bindOpenedFiles } from './open-disk.ts'
@@ -15,6 +16,10 @@ export function startApp(root: HTMLElement): void {
   let applyingRoute = false
 
   const goHome = () => {
+    if (isAndroidApp() && history.state?.fromHome) {
+      history.back()
+      return
+    }
     cleanup?.()
     cleanup = undefined
     if (location.hash !== '#/' && location.hash !== '') {
@@ -29,8 +34,13 @@ export function startApp(root: HTMLElement): void {
     cleanup = undefined
     const next = `#/${file.kind}/${file.id}`
     if (location.hash !== next) {
-      applyingRoute = true
-      location.hash = next
+      if (isAndroidApp()) {
+        // Keep a single history step for the native back gesture.
+        history.pushState({ fromHome: true }, '', next)
+      } else {
+        applyingRoute = true
+        location.hash = next
+      }
     }
     const host = {
       file,
@@ -65,5 +75,14 @@ export function startApp(root: HTMLElement): void {
   window.addEventListener('hashchange', () => {
     void route()
   })
+  if (isAndroidApp()) {
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) return
+      root.querySelector<HTMLInputElement>('[data-formula]')?.blur()
+      if (root.querySelector('[data-save]')?.textContent === '未保存') {
+        root.querySelector<HTMLButtonElement>('[data-act="save"]')?.click()
+      }
+    })
+  }
   void route().then(() => bindOpenedFiles(openFile))
 }

@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "test:phone": "npm run build && node tests/phone.mjs",
     "preview": "vite preview",
     "tauri": "tauri",
     "desktop:dev": "tauri dev",
@@ -16,6 +17,7 @@
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.1",
+    "playwright": "^1.66.1",
     "typescript": "~7.1.2",
     "vite": "^8.4.5"
   },

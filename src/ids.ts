@@ -48,9 +48,13 @@ export function pickFile(accept: string): Promise<File | null> {
     const input = document.createElement('input')
     input.type = 'file'
     // Android providers may report e.g. .md or .ini as generic binary data.
-    input.accept = isAndroidApp()
-      ? accept.includes('text/plain') ? '*/*' : accept.includes('image/') ? 'image/*' : accept.split(',').filter(t => t.includes('/')).join(',')
-      : accept
+    input.accept = accept
+    if (isAndroidApp()) {
+      const types = accept.split(',').filter(type => type.includes('/'))
+      if (accept.includes('image/')) input.accept = 'image/*'
+      else if (types.length === 1) input.accept = types[0]
+      else input.accept = '*/*'
+    }
     input.onchange = () => resolve(input.files?.[0] ?? null)
     input.oncancel = () => resolve(null)
     input.click()

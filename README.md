@@ -13,6 +13,14 @@
 
 [阅读使用手册](docs/使用手册.md) · [查看版本发布页](https://github.com/hbwsmile/office-simple/releases/tag/v1.0.1)
 
+## Android 手机
+
+青简使用 Tauri 2 的 Android 目标，和网页、桌面版共用中文编辑器。请使用较新的 Android 系统 WebView。下方调试包构建命令面向 ARM64 手机，最低安装版本为 Android 7.0（API 24）；旧版 WebView 可能不支持部分功能。
+
+- 首页可直接打开 DOCX、XLSX、PPTX，也可以新建文档、表格或演示，或打开文本、PDF 和图片。
+- 左右滑动工具栏查看更多操作。表格中轻点选中单元格，再点一次或点公式栏输入；演示中可拖动对象、拖动角点缩放，放映时可点按翻页和退出。
+- 「保存」和自动保存都将副本写入手机的青简应用目录，不覆盖导入的原件。使用「导出」在系统文件选择器中另存 Office 文件或文本。PDF 和图片仅供查看。清除应用数据或卸载前，请先导出需要保留的文件。
+
 ## 打开与保存
 
 > **重要文件请先备份。** 从资源管理器打开 Office 或文本文件时，青简可能在打开时就写回原文件。复杂排版、动画等可能丢失，XLSX 只读取第一张工作表。想保留原件，请从首页新建空白文档、表格或演示，再点「导入」；文本请从首页点「打开文本」。
@@ -63,6 +71,22 @@ npm run desktop:build
 ```
 
 Linux 构建产物在 `src-tauri/target/release/` 和 `src-tauri/target/release/bundle/`。Windows 安装包需要在 Windows 上安装 Visual Studio Build Tools 与 WebView2 后再执行同一条打包命令。
+
+### Android 调试包
+
+安装 Node.js、Rust stable、JDK 21 和 Android SDK 命令行工具。设置 `JAVA_HOME`、`ANDROID_HOME`，将 SDK 的 `cmdline-tools/latest/bin` 和 `platform-tools` 添加到 `PATH`。仓库已包含 Android 工程，无需重新初始化。以下为 Linux 示例：
+
+```bash
+sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.2.13676358"
+export NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
+rustup target add aarch64-linux-android
+npm ci
+npm run android:debug
+```
+
+生成 `src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk`（仅含 `arm64-v8a`，使用 Android 调试证书，不是正式发行包）。连接已允许 USB 调试的手机后，可使用 `adb install -r` 安装该文件，或用 `npm run android:dev` 联调。
+
+浏览器回归检查：执行 `npx playwright install chromium` 后运行 `npm run test:phone`。也可用环境变量 `CHROME_PATH` 指定本地 Chrome，`PHONE_SHOTS` 指定截图目录。测试覆盖触摸布局、Office 导入导出、文本预览、阅读器缩放和模拟的 Android 通信；手机系统选择器与软键盘仍需真机验证。
 
 ## 许可证
 
