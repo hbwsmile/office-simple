@@ -1,3 +1,4 @@
+import { desktopInvoke, isDesktopApp } from './desktop.ts'
 import type { FileKind, OfficeFile, SheetDoc, SlidesDoc, WriterDoc } from './types.ts'
 import { now, uid } from './ids.ts'
 
@@ -77,6 +78,10 @@ export function emptySlides(): SlidesDoc {
 }
 
 export async function listFiles(): Promise<OfficeFile[]> {
+  if (isDesktopApp()) {
+    const files = await desktopInvoke<OfficeFile[]>('list_files')
+    return files.sort((a, b) => b.updatedAt - a.updatedAt)
+  }
   const db = await openDb()
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE, 'readonly')
@@ -90,6 +95,10 @@ export async function listFiles(): Promise<OfficeFile[]> {
 }
 
 export async function getFile(id: string): Promise<OfficeFile | undefined> {
+  if (isDesktopApp()) {
+    const file = await desktopInvoke<OfficeFile | null>('get_file', { id })
+    return file ?? undefined
+  }
   const db = await openDb()
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE, 'readonly')
@@ -100,13 +109,22 @@ export async function getFile(id: string): Promise<OfficeFile | undefined> {
 }
 
 export async function saveFile(file: OfficeFile): Promise<void> {
+  const next = { ...file, updatedAt: now() }
+  if (isDesktopApp()) {
+    await desktopInvoke('save_file', { file: next })
+    return
+  }
   const db = await openDb()
   const tx = db.transaction(STORE, 'readwrite')
-  tx.objectStore(STORE).put({ ...file, updatedAt: now() })
+  tx.objectStore(STORE).put(next)
   await txDone(tx)
 }
 
 export async function deleteFile(id: string): Promise<void> {
+  if (isDesktopApp()) {
+    await desktopInvoke('delete_file', { id })
+    return
+  }
   const db = await openDb()
   const tx = db.transaction(STORE, 'readwrite')
   tx.objectStore(STORE).delete(id)
@@ -133,4 +151,9 @@ export function defaultTitle(kind: FileKind): string {
   if (kind === 'writer') return '未命名文档'
   if (kind === 'sheet') return '未命名表格'
   return '未命名演示'
+}
+
+export async function desktopStorageDir(): Promise<string | null> {
+  if (!isDesktopApp()) return null
+  return desktopInvoke<string>('storage_dir')
 }

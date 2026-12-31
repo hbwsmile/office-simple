@@ -6,13 +6,18 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "desktop:dev": "tauri dev",
+    "desktop:build": "tauri build"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
     "typescript": "~7.1.2",
     "vite": "^8.4.5"
   },
   "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
     "docx": "^9.23.0",
     "exceljs": "^4.4.0",
     "jszip": "^3.10.2",
