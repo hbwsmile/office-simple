@@ -24,6 +24,9 @@ function headingOf(tag: string): (typeof HeadingLevel)[keyof typeof HeadingLevel
   if (tag === 'H1') return HeadingLevel.HEADING_1
   if (tag === 'H2') return HeadingLevel.HEADING_2
   if (tag === 'H3') return HeadingLevel.HEADING_3
+  if (tag === 'H4') return HeadingLevel.HEADING_4
+  if (tag === 'H5') return HeadingLevel.HEADING_5
+  if (tag === 'H6') return HeadingLevel.HEADING_6
   return undefined
 }
 
@@ -180,7 +183,11 @@ export async function exportDocx(doc: WriterDoc, title: string): Promise<Blob> {
 }
 
 export async function importDocx(buffer: ArrayBuffer): Promise<WriterDoc> {
-  const result = await mammoth.convertToHtml({ arrayBuffer: buffer })
+  const styleMap = [1, 2, 3, 4, 5, 6].flatMap(level => [
+    `p[style-name='标题 ${level}'] => h${level}:fresh`,
+    `p[style-name='标题${level}'] => h${level}:fresh`,
+  ])
+  const result = await mammoth.convertToHtml({ arrayBuffer: buffer }, { styleMap })
   return { html: sanitizeHtml(result.value) }
 }
 

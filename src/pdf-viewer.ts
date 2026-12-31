@@ -1,6 +1,8 @@
 import type { PDFDocumentLoadingTask, PDFDocumentProxy, RenderTask } from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'
+import type { ReadingPosition } from './document-tabs.ts'
 import { dataUrlToBytes } from './media.ts'
+import { createOutline } from './outline.ts'
 import type { OfficeFile } from './types.ts'
 
 type ViewerHost = {
@@ -8,7 +10,7 @@ type ViewerHost = {
   onBack: () => void
 }
 
-export function renderPdf(root: HTMLElement, host: ViewerHost): () => void {
+export function renderPdf(root: HTMLElement, host: ViewerHost, position: ReadingPosition = {}): () => void {
   const file = host.file
   root.innerHTML = `
     <div class="editor-shell viewer-shell">
@@ -41,15 +43,80 @@ export function renderPdf(root: HTMLElement, host: ViewerHost): () => void {
   const status = root.querySelector<HTMLElement>('[data-status]')!
   const pageLabel = root.querySelector<HTMLElement>('[data-page]')!
   const stage = root.querySelector<HTMLElement>('[data-stage]')!
+  const outline = createOutline(root, stage, position)
+  outline.hint('正在读取书签…')
 
   let pdf: PDFDocumentProxy | null = null
   let loading: PDFDocumentLoadingTask | null = null
-  let scale = 1
-  let fitWidth = true
+  let scale = position.scale ?? 1
+  let fitWidth = position.scale === undefined
   let renderGen = 0
   let observer: IntersectionObserver | undefined
   const tasks = new Map<HTMLCanvasElement, RenderTask>()
   let closed = false
+  let jumpId = 0
+  let outlineHint = ''
+
+  type Bookmarks = Awaited<ReturnType<PDFDocumentProxy['getOutline']>>
+  const jumpTo = async (doc: PDFDocumentProxy, target: string | unknown[]) => {
+    const id = ++jumpId
+    try {
+      const dest = typeof target === 'string' ? await doc.getDestination(target) : target
+      if (!dest) throw new Error('找不到书签')
+      const [ref, mode, x, y] = dest
+      const index = typeof ref === 'number' ? ref : await doc.getPageIndex(ref)
+      const page = await doc.getPage(index + 1)
+      if (closed || id !== jumpId) return false
+      const canvas = pages.children[index]
+      if (!canvas) throw new Error('找不到页面')
+      // Convert PDF coordinates (origin usually bottom-left) to the displayed
+      // page, including rotation and crop. Keep the user's current zoom.
+      const view = page.getViewport({ scale: 1 })
+      const kind = mode?.name
+      const left = kind === 'XYZ' || kind === 'FitR' || kind === 'FitV' || kind === 'FitBV' ? x : null
+      const top = kind === 'XYZ' ? y : kind === 'FitR' ? dest[5] : kind === 'FitH' || kind === 'FitBH' ? x : null
+      const [px, py] = view.convertToViewportPoint(left ?? page.view[0], top ?? page.view[3])
+      const box = canvas.getBoundingClientRect()
+      const bounds = stage.getBoundingClientRect()
+      const dx = left == null && top == null ? 0 : px * box.width / view.width
+      const dy = left == null && top == null ? 0 : py * box.height / view.height
+      stage.scrollBy(box.left - bounds.left + dx - 12, box.top - bounds.top + dy - 12)
+      outline.hint(outlineHint)
+      return true
+    } catch {
+      if (!closed && id === jumpId) outline.hint('无法定位此书签，请输入页码跳转。')
+      return false
+    }
+  }
+
+  const loadOutline = async (doc: PDFDocumentProxy) => {
+    const form = document.createElement('form')
+    form.className = 'outline-page'
+    form.innerHTML = `<input aria-label="页码" type="number" inputmode="numeric" required min="1" max="${doc.numPages}"
+      placeholder="页码"><span>/ ${doc.numPages} 页</span><button class="ghost">跳转</button>`
+    outline.list.before(form)
+    form.onsubmit = async event => {
+      event.preventDefault()
+      const number = form.querySelector('input')!.valueAsNumber
+      if (await jumpTo(doc, [number - 1])) outline.selected()
+    }
+    try {
+      const bookmarks = await doc.getOutline()
+      if (closed) return
+      const append = (items: Bookmarks, depth: number) => {
+        for (const item of items) {
+          const dest = item.dest
+          outline.add(item.title.trim() || '未命名书签', depth, dest ? () => jumpTo(doc, dest) : undefined)
+          if (item.items?.length) append(item.items, depth + 1)
+        }
+      }
+      if (bookmarks?.length) append(bookmarks, 0)
+      outlineHint = bookmarks?.length ? '' : '此 PDF 没有书签，可输入页码跳转。'
+    } catch {
+      outlineHint = '无法读取书签，可输入页码跳转。'
+    }
+    if (!closed) outline.hint(outlineHint)
+  }
 
   const cancelRendering = () => {
     observer?.disconnect()
@@ -58,6 +125,7 @@ export function renderPdf(root: HTMLElement, host: ViewerHost): () => void {
   }
 
   const setStatus = (text: string) => {
+    outline.hint(text)
     status.hidden = false
     status.textContent = text
     pages.hidden = true
@@ -92,7 +160,6 @@ export function renderPdf(root: HTMLElement, host: ViewerHost): () => void {
     const nextScale = await usedScale()
     if (gen !== renderGen || closed || !pdf) return
     scale = nextScale
-    const scrollRatio = stage.scrollHeight > 0 ? stage.scrollTop / stage.scrollHeight : 0
     const doc = pdf
     const prepared = await Promise.all(
       Array.from({ length: doc.numPages }, async (_, index) => {
@@ -101,6 +168,8 @@ export function renderPdf(root: HTMLElement, host: ViewerHost): () => void {
       }),
     )
     if (gen !== renderGen || closed) return
+    const firstDraw = !pages.childElementCount
+    const scrollRatio = firstDraw ? position.top ?? 0 : stage.scrollTop / Math.max(1, stage.scrollHeight)
     pages.replaceChildren()
     // Reserve the full scroll range, but only keep nearby pages in GPU memory.
     observer = new IntersectionObserver(entries => {
@@ -139,12 +208,22 @@ export function renderPdf(root: HTMLElement, host: ViewerHost): () => void {
     pages.hidden = false
     pageLabel.textContent = `共 ${doc.numPages} 页`
     stage.scrollTop = scrollRatio * stage.scrollHeight
+    if (firstDraw) {
+      stage.scrollLeft = position.left ?? 0
+      void loadOutline(doc)
+    }
     if (fitWidth && !closed && gen === renderGen) {
       const fitted = await usedScale()
       if (Math.abs(fitted - scale) > 0.005) {
-        void draw()
+        redraw()
       }
     }
+  }
+
+  const redraw = () => {
+    void draw().catch(() => {
+      if (!closed) setStatus('无法显示页面')
+    })
   }
 
   const load = async () => {
@@ -165,6 +244,7 @@ export function renderPdf(root: HTMLElement, host: ViewerHost): () => void {
       }
       await draw()
     } catch (err) {
+      if (closed) return
       console.error(err)
       setStatus('无法打开这个 PDF')
     }
@@ -174,29 +254,40 @@ export function renderPdf(root: HTMLElement, host: ViewerHost): () => void {
   root.querySelector('[data-act="zoom-out"]')!.addEventListener('click', () => {
     fitWidth = false
     scale = Math.max(0.05, scale / 1.25)
-    void draw()
+    redraw()
   })
   root.querySelector('[data-act="zoom-in"]')!.addEventListener('click', () => {
     fitWidth = false
     scale = Math.min(5, scale * 1.25)
-    void draw()
+    redraw()
   })
   root.querySelector('[data-act="fit"]')!.addEventListener('click', () => {
     fitWidth = true
-    void draw()
+    redraw()
   })
 
-  const onResize = () => {
-    if (fitWidth) void draw()
-  }
-  window.addEventListener('resize', onResize)
+  let lastWidth = stage.clientWidth
+  const resize = new ResizeObserver(() => {
+    // The soft keyboard changes height while entering a page number. Only
+    // refit when toggling the sidebar or resizing changes the available width.
+    if (stage.clientWidth === lastWidth) return
+    lastWidth = stage.clientWidth
+    if (fitWidth) redraw()
+  })
+  resize.observe(stage)
 
   void load()
 
   return () => {
     closed = true
     renderGen += 1
-    window.removeEventListener('resize', onResize)
+    if (pages.childElementCount) {
+      position.top = stage.scrollTop / Math.max(1, stage.scrollHeight)
+      position.left = stage.scrollLeft
+      position.scale = fitWidth ? undefined : scale
+    }
+    resize.disconnect()
+    outline.dispose()
     cancelRendering()
     void loading?.destroy()
   }

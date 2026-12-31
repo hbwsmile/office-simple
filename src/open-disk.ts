@@ -65,19 +65,25 @@ export async function importOfficeFile(name: string, buffer: ArrayBuffer, source
   return file
 }
 
-export async function bindOpenedFiles(onOpen: (file: OfficeFile) => void): Promise<void> {
+export async function bindOpenedFiles(
+  onOpen: (file: OfficeFile | string) => Promise<void>,
+  idForPath: (path: string) => string | undefined,
+): Promise<void> {
   if (!isDesktopApp()) return
-  const seen = new Set<string>()
+  const opening = new Set<string>()
   const openPaths = async (paths: string[]) => {
     for (const path of paths) {
-      if (seen.has(path)) continue
-      seen.add(path)
+      if (opening.has(path)) continue
+      opening.add(path)
       try {
-        onOpen(await openDiskPath(path))
+        // Double-clicking an open source should activate its existing tab,
+        // not import an older copy over a write that is still in progress.
+        await onOpen(idForPath(path) ?? await openDiskPath(path))
       } catch (err) {
-        seen.delete(path)
         console.error(err)
         alert(err instanceof Error ? err.message : '无法打开文件')
+      } finally {
+        opening.delete(path)
       }
     }
   }

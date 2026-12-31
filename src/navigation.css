@@ -1,0 +1,96 @@
+#app.editing { display: flex; flex-direction: column; height: 100dvh; min-height: 0; }
+.editing .document-view { flex: 1; min-height: 0; }
+.document-view .editor-shell { height: 100%; min-height: 0; }
+.document-view .viewer-title, .document-view .file-title {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.document-view .file-open { min-width: 0; }
+.document-view .file-list { grid-template-columns: minmax(0, 1fr); }
+
+.document-tabs:not([hidden]) {
+  display: flex; flex: none; align-items: stretch; border-bottom: 1px solid var(--line);
+  background: #eae3d5; padding: 4px 8px 0; gap: 6px;
+}
+.document-tabs button, #document-outline button:not(.ghost) {
+  border: 0; color: var(--ink-soft); background: transparent;
+}
+.tab-list {
+  display: flex; gap: 4px; min-width: 0; overflow-x: auto;
+  overscroll-behavior-x: contain; scrollbar-width: thin;
+}
+.file-tab, .tab-home, .tab-open { flex: none; display: flex; align-items: center; }
+.file-tab, .tab-home { border-radius: 10px 10px 0 0; }
+.tab-home, .tab-open { gap: 7px; padding: 0 10px; min-height: 38px; font-size: 14px; }
+.tab-open { padding-right: 4px; }
+.tab-kind { font-size: 12px; color: var(--pine); }
+.tab-title { max-width: min(180px, 34vw); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tab-close, #document-outline header button {
+  display: grid; place-items: center; width: 32px; height: 32px;
+  padding: 0; border-radius: 8px; font-size: 20px; line-height: 1;
+}
+.tab-home:hover, .file-tab:hover, #document-outline button:not(:disabled):hover { background: #fffaf188; }
+.document-tabs .tab-home[aria-current], .file-tab:has([aria-current]) {
+  background: var(--paper-2); box-shadow: inset 0 3px var(--pine);
+}
+.document-tabs [aria-current] { font-weight: 600; color: var(--ink); }
+.tab-close:hover { background: #1e3d3612; }
+.document-tabs button:focus-visible { outline-offset: -3px; }
+
+.toolbar [data-act="outline"] { display: inline-flex; align-items: center; gap: 5px; }
+.toolbar [data-act="outline"][aria-expanded="true"] {
+  color: var(--pine); background: #eef6f2; border-color: var(--pine);
+}
+.outline-layout { display: flex; position: relative; min-height: 0; flex: 1; }
+#document-outline:not([hidden]) {
+  display: flex; flex-direction: column; width: clamp(224px, 21vw, 300px);
+  background: var(--paper-2); border-right: 1px solid var(--line);
+  overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
+}
+#document-outline header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 10px 8px 18px; position: sticky; top: 0; background: var(--paper-2);
+}
+.outline-message { font-size: 14px; color: var(--ink-soft); margin: 0 18px 14px; line-height: 1.75; }
+.outline-list { padding: 0 8px 14px; }
+.outline-list button {
+  width: 100%; display: block; padding: 9px 10px; font-size: 14px;
+  text-align: left; overflow-wrap: anywhere; border-radius: 8px;
+}
+.outline-list button:disabled { cursor: default; opacity: .75; }
+.outline-main { font-weight: 600; }
+#document-outline .outline-list button:not(:disabled):hover { background: var(--paper); }
+#document-outline .outline-list button[aria-current] { background: #e3eee7; color: var(--pine); }
+.outline-page {
+  display: flex; gap: 8px; align-items: center; margin: 0 14px 10px; color: var(--ink-soft);
+  white-space: nowrap; font-size: 14px;
+}
+.outline-page input {
+  width: 0; flex: 1; min-width: 0; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line);
+}
+.paper :is(h1, h2, h3, h4, h5, h6) { scroll-margin-top: 16px; }
+.paper h4 { font-size: 18px; }
+.paper h5, .paper h6 { font-size: 16px; }
+
+@media (min-width: 801px) and (pointer: fine), (min-width: 1025px) {
+  .home .open-office {
+    display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 16px;
+    padding: 14px 22px; border: none; border-radius: 14px;
+    color: var(--paper-2); background: var(--ink); font-weight: 600;
+  }
+  .open-office .phone-icon { display: block; width: 21px; height: 21px; }
+  .open-office span { margin-left: auto; font-weight: 400; font-size: 13px; }
+}
+
+@media (max-width: 800px), (max-width: 1024px) and (pointer: coarse) {
+  .document-tabs:not([hidden]) { padding: 2px 4px 0; gap: 2px; }
+  .tab-home, .tab-open { min-height: 44px; padding-inline: 8px; gap: 5px; }
+  .tab-open { padding-right: 0; }
+  .tab-close, #document-outline header button { width: 44px; height: 44px; }
+  .outline-shade { position: absolute; z-index: 2; inset: 0; background: #1e3d3644; }
+  #document-outline:not([hidden]) {
+    position: absolute; z-index: 3; inset: 0 auto 0 0; width: min(86%, 320px); box-shadow: var(--shadow);
+  }
+  #document-outline header { padding-block: 2px; }
+  .outline-page input { font-size: 16px; }
+  .outline-list button { font-size: 15px; }
+}

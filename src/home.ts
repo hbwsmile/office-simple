@@ -7,6 +7,7 @@ import { KIND_LABEL, TEXT_FORMATS, type FileKind, type OfficeFile } from './type
 
 type HomeHost = {
   onOpen: (file: OfficeFile) => void
+  onDelete: (id: string) => void
 }
 
 const TEXT_ACCEPT = TEXT_FORMATS.map((ext) => `.${ext}`).join(',') + ',text/plain,text/markdown,application/json,application/xml,text/csv'
@@ -91,9 +92,10 @@ export async function renderHome(root: HTMLElement, host: HomeHost): Promise<voi
   `
 
   const list = root.querySelector<HTMLElement>('[data-list]')!
-  if (!files.length) {
-    list.innerHTML = '<p class="empty">还没有文件。新建或打开文件后，就能在这里继续编辑或查看。</p>'
-  } else {
+  const emptyList = '<p class="empty">还没有文件。新建或打开文件后，就能在这里继续编辑或查看。</p>'
+  if (!files.length) list.innerHTML = emptyList
+  else {
+    const count = root.querySelector('.recent-head span')!
     for (const file of files) {
       const row = document.createElement('article')
       row.className = 'file-row'
@@ -111,7 +113,10 @@ export async function renderHome(root: HTMLElement, host: HomeHost): Promise<voi
         ev.stopPropagation()
         if (!confirm(`删除「${file.title}」？此操作不能撤销。`)) return
         await deleteFile(file.id)
-        await renderHome(root, host)
+        host.onDelete(file.id)
+        row.remove()
+        count.textContent = `${list.childElementCount} 个`
+        if (!list.childElementCount) list.innerHTML = emptyList
       })
       list.append(row)
     }

@@ -1,17 +1,11 @@
-import { saveFile } from './db.ts'
 import { sourcePathLabel } from './desktop.ts'
+import { editorSave, type EditorHost } from './editor-save.ts'
 import { addrOf, colLabel, evaluateWorkbook } from './formula.ts'
 import { downloadBlob, pickFile } from './ids.ts'
 import { exportXlsx, importXlsx } from './io.ts'
-import type { CellAlign, OfficeFile, SheetCell } from './types.ts'
+import type { CellAlign, SheetCell } from './types.ts'
 
-type SheetHost = {
-  file: OfficeFile
-  onBack: () => void
-  onChange: (file: OfficeFile) => void
-}
-
-export function renderSheet(root: HTMLElement, host: SheetHost): () => void {
+export function renderSheet(root: HTMLElement, host: EditorHost): () => void {
   const file = host.file
   if (!file.sheet) file.sheet = { rows: 60, cols: 16, cells: {} }
   const doc = file.sheet
@@ -59,28 +53,10 @@ export function renderSheet(root: HTMLElement, host: SheetHost): () => void {
 
   let sel = { col: 0, row: 0 }
   let editing = false
-  let timer = 0
-
-  const persist = async () => {
+  const { persist, schedule } = editorSave(host, saveState, () => {
     file.title = titleInput.value.trim() || '未命名表格'
     file.sheet = doc
-    saveState.textContent = '保存中…'
-    try {
-      await saveFile(file)
-      host.onChange(file)
-      saveState.textContent = '已保存'
-    } catch (err) {
-      saveState.textContent = '保存失败'
-      throw err
-    }
-  }
-  const schedule = () => {
-    saveState.textContent = '未保存'
-    window.clearTimeout(timer)
-    timer = window.setTimeout(() => {
-      void persist()
-    }, 400)
-  }
+  })
 
   const cellAt = (addr: string): SheetCell => {
     if (!doc.cells[addr]) doc.cells[addr] = { raw: '' }
@@ -224,10 +200,11 @@ export function renderSheet(root: HTMLElement, host: SheetHost): () => void {
 
   root.querySelector('.topbar')!.addEventListener('click', (ev) => {
     const act = (ev.target as HTMLElement).closest('button')?.getAttribute('data-act')
-    if (act === 'back') void persist().then(host.onBack)
+    if (act === 'back') host.onBack()
     if (act === 'save') void persist()
     if (act === 'export') {
-      void persist().then(async () => {
+      void persist().then(async saved => {
+        if (!saved) return
         downloadBlob(await exportXlsx(doc), `${file.title}.xlsx`)
       })
     }
@@ -235,6 +212,7 @@ export function renderSheet(root: HTMLElement, host: SheetHost): () => void {
       void pickFile('.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').then(async (picked) => {
         if (!picked) return
         const imported = await importXlsx(await picked.arrayBuffer())
+        if (!grid.isConnected) return
         doc.rows = imported.rows
         doc.cols = imported.cols
         doc.cells = imported.cells
@@ -256,7 +234,7 @@ export function renderSheet(root: HTMLElement, host: SheetHost): () => void {
       return
     }
     const target = ev.target as HTMLElement | null
-    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return
+    if (target && (target.closest('.document-tabs, input, textarea') || target.isContentEditable)) return
     if (editing) return
     if (ev.key === 'ArrowUp') sel.row = Math.max(0, sel.row - 1)
     else if (ev.key === 'ArrowDown') sel.row = Math.min(doc.rows - 1, sel.row + 1)
@@ -280,9 +258,6 @@ export function renderSheet(root: HTMLElement, host: SheetHost): () => void {
   paint()
 
   return () => {
-    if (editing) commitFormula()
-    window.clearTimeout(timer)
     window.removeEventListener('keydown', onKey)
-    void persist()
   }
 }

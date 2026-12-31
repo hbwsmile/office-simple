@@ -1,14 +1,8 @@
-import { saveFile } from './db.ts'
 import { sourcePathLabel } from './desktop.ts'
+import { editorSave, type EditorHost } from './editor-save.ts'
 import { downloadBlob, pickFile, uid } from './ids.ts'
 import { exportPptx, importPptx } from './io.ts'
-import type { OfficeFile, Slide, SlideEl, SlideElKind } from './types.ts'
-
-type SlidesHost = {
-  file: OfficeFile
-  onBack: () => void
-  onChange: (file: OfficeFile) => void
-}
+import type { Slide, SlideEl, SlideElKind } from './types.ts'
 
 function blankSlide(): Slide {
   return { id: uid('slide'), background: '#f7f1e6', elements: [] }
@@ -56,14 +50,13 @@ function makeEl(slide: Slide, kind: SlideElKind): SlideEl {
   }
 }
 
-export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
+export function renderSlides(root: HTMLElement, host: EditorHost): () => void {
   const file = host.file
   if (!file.slides) file.slides = { slides: [blankSlide()] }
   const doc = file.slides
   let index = 0
   let selected: string | null = null
   let presenting = false
-  let timer = 0
 
   root.innerHTML = `
     <div class="editor-shell">
@@ -120,26 +113,10 @@ export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
   const pathEl = root.querySelector<HTMLElement>('[data-path]')!
   pathEl.textContent = sourcePathLabel(file)
 
-  const persist = async () => {
+  const { persist, schedule } = editorSave(host, saveState, () => {
     file.title = titleInput.value.trim() || '未命名演示'
     file.slides = doc
-    saveState.textContent = '保存中…'
-    try {
-      await saveFile(file)
-      host.onChange(file)
-      saveState.textContent = '已保存'
-    } catch (err) {
-      saveState.textContent = '保存失败'
-      throw err
-    }
-  }
-  const schedule = () => {
-    saveState.textContent = '未保存'
-    window.clearTimeout(timer)
-    timer = window.setTimeout(() => {
-      void persist()
-    }, 400)
-  }
+  })
 
   const current = () => doc.slides[index]
 
@@ -410,11 +387,12 @@ export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
 
   root.querySelector('.topbar')!.addEventListener('click', (ev) => {
     const act = (ev.target as HTMLElement).closest('button')?.getAttribute('data-act')
-    if (act === 'back') void persist().then(host.onBack)
+    if (act === 'back') host.onBack()
     if (act === 'save') void persist()
     if (act === 'present') startPresent()
     if (act === 'export') {
-      void persist().then(async () => {
+      void persist().then(async saved => {
+        if (!saved) return
         downloadBlob(await exportPptx(doc, file.title), `${file.title}.pptx`)
       })
     }
@@ -422,6 +400,7 @@ export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
       void pickFile('.pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation').then(async (picked) => {
         if (!picked) return
         const imported = await importPptx(await picked.arrayBuffer())
+        if (!stageWrap.isConnected) return
         doc.slides = imported.slides
         index = 0
         file.title = picked.name.replace(/\.pptx$/i, '') || file.title
@@ -466,8 +445,6 @@ export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
   paint()
 
   return () => {
-    window.clearTimeout(timer)
     window.removeEventListener('keydown', onKey)
-    void persist()
   }
 }
