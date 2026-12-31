@@ -86,7 +86,7 @@ export function renderWriter(root: HTMLElement, host: EditorHost, position: Read
   const observer = new MutationObserver(refreshHeadings)
   observer.observe(paper, { subtree: true, childList: true, characterData: true })
 
-  const { persist, schedule } = editorSave(host, saveState, () => {
+  const { persist, schedule, saveToSource } = editorSave(host, saveState, () => {
     file.title = titleInput.value.trim() || '未命名文档'
     file.writer = { html: sanitizeHtml(paper.innerHTML) }
   })
@@ -131,7 +131,7 @@ export function renderWriter(root: HTMLElement, host: EditorHost, position: Read
   root.querySelector('.topbar')!.addEventListener('click', (ev) => {
     const act = (ev.target as HTMLElement).closest('button')?.getAttribute('data-act')
     if (act === 'back') host.onBack()
-    if (act === 'save') void persist()
+    if (act === 'save') void saveToSource()
     if (act === 'export') {
       void persist().then(async saved => {
         if (!saved) return
@@ -160,7 +160,7 @@ export function renderWriter(root: HTMLElement, host: EditorHost, position: Read
   const onKey = (ev: KeyboardEvent) => {
     if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 's') {
       ev.preventDefault()
-      void persist()
+      void saveToSource()
     }
   }
   window.addEventListener('keydown', onKey)

@@ -2,6 +2,7 @@ import { createFile, deleteFile, desktopStorageDir, listFiles } from './db.ts'
 import { isAndroidApp, isDesktopApp } from './desktop.ts'
 import { formatTime, pickFile } from './ids.ts'
 import { createTextFromBrowserFile, createViewerFromBrowserFile } from './media.ts'
+import { userErrorMessage } from './errors.ts'
 import { importOfficeFile } from './open-disk.ts'
 import { KIND_LABEL, TEXT_FORMATS, type FileKind, type OfficeFile } from './types.ts'
 
@@ -136,7 +137,7 @@ export async function renderHome(root: HTMLElement, host: HomeHost): Promise<voi
       host.onOpen(await importOfficeFile(picked.name, await picked.arrayBuffer()))
     } catch (err) {
       console.error(err)
-      alert('无法打开文件，请选择有效的 DOCX、XLSX 或 PPTX 文件。')
+      alert(userErrorMessage(err, '无法打开文件，请选择有效的 DOCX、XLSX 或 PPTX 文件。'))
     }
   })
 
@@ -153,7 +154,7 @@ export async function renderHome(root: HTMLElement, host: HomeHost): Promise<voi
     try {
       host.onOpen(kind === 'text' ? await createTextFromBrowserFile(picked) : await createViewerFromBrowserFile(picked))
     } catch (err) {
-      alert(err instanceof Error ? err.message : '无法打开文件')
+      alert(userErrorMessage(err, '无法打开文件'))
     }
   })
 }

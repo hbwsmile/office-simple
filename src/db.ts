@@ -1,3 +1,4 @@
+import { stageError } from './errors.ts'
 import { desktopInvoke, isDesktopApp, isNativeApp } from './desktop.ts'
 import type { FileKind, OfficeFile, SheetDoc, SlidesDoc, WriterDoc } from './types.ts'
 import { now, uid } from './ids.ts'
@@ -110,8 +111,21 @@ export async function getFile(id: string): Promise<OfficeFile | undefined> {
   })
 }
 
-async function writeBackSource(file: OfficeFile): Promise<void> {
-  if (!file.sourcePath || !file.sourceFormat) return
+export async function saveAppCopy(file: OfficeFile): Promise<void> {
+  const next = { ...file, updatedAt: now() }
+  file.updatedAt = next.updatedAt
+  if (isNativeApp()) {
+    await desktopInvoke('save_file', { file: next })
+    return
+  }
+  const db = await openDb()
+  const tx = db.transaction(STORE, 'readwrite')
+  tx.objectStore(STORE).put(next)
+  await txDone(tx)
+}
+
+export async function writeBackToSource(file: OfficeFile): Promise<void> {
+  if (!isDesktopApp() || !file.sourcePath || !file.sourceFormat) return
   let bytes: Uint8Array
   if (file.sourceFormat === 'qj') {
     bytes = new TextEncoder().encode(JSON.stringify(file, null, 2))
@@ -126,21 +140,16 @@ async function writeBackSource(file: OfficeFile): Promise<void> {
   } else {
     return
   }
-  await desktopInvoke('write_disk_file', { path: file.sourcePath, bytes: Array.from(bytes) })
+  try {
+    await desktopInvoke('write_disk_file', { path: file.sourcePath, bytes: Array.from(bytes) })
+  } catch (err) {
+    throw stageError('writeBack', err, '无法写入源文件')
+  }
 }
 
+/** @deprecated Use saveAppCopy and writeBackToSource explicitly. */
 export async function saveFile(file: OfficeFile): Promise<void> {
-  const next = { ...file, updatedAt: now() }
-  file.updatedAt = next.updatedAt
-  if (isNativeApp()) {
-    await desktopInvoke('save_file', { file: next })
-    if (isDesktopApp()) await writeBackSource(next)
-    return
-  }
-  const db = await openDb()
-  const tx = db.transaction(STORE, 'readwrite')
-  tx.objectStore(STORE).put(next)
-  await txDone(tx)
+  await saveAppCopy(file)
 }
 
 export async function deleteFile(id: string): Promise<void> {
@@ -166,7 +175,7 @@ export async function createFile(kind: FileKind, title?: string): Promise<Office
   if (kind === 'writer') file.writer = emptyWriter()
   if (kind === 'sheet') file.sheet = emptySheet()
   if (kind === 'slides') file.slides = emptySlides()
-  await saveFile(file)
+  await saveAppCopy(file)
   return file
 }
 

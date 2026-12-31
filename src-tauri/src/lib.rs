@@ -8,6 +8,8 @@ use {serde::Serialize, std::collections::HashSet, std::sync::Mutex, tauri::Emitt
 #[cfg(desktop)]
 struct OpenQueue(Mutex<Vec<String>>);
 #[cfg(desktop)]
+struct OpenPathErrors(Mutex<Vec<String>>);
+#[cfg(desktop)]
 struct AllowedWrites(Mutex<HashSet<PathBuf>>);
 
 #[cfg(desktop)]
@@ -89,49 +91,92 @@ fn allowed_open_path(path: &Path) -> bool {
 }
 
 #[cfg(desktop)]
-fn normalize_path(path: &str) -> Result<PathBuf, String> {
-  let mut raw = path.trim().trim_matches('"').to_string();
-  if let Some(stripped) = raw.strip_prefix("file:///") {
-    raw = stripped.replace('/', "\\");
-  } else if let Some(stripped) = raw.strip_prefix("file://") {
-    raw = stripped.replace('/', "\\");
+fn decode_path_percent_encoding(input: &str) -> String {
+  let bytes = input.as_bytes();
+  let mut out = Vec::with_capacity(bytes.len());
+  let mut i = 0;
+  while i < bytes.len() {
+    if bytes[i] == b'%' && i + 2 < bytes.len() {
+      if let Ok(byte) = u8::from_str_radix(&input[i + 1..i + 3], 16) {
+        out.push(byte);
+        i += 3;
+        continue;
+      }
+    }
+    out.push(bytes[i]);
+    i += 1;
   }
-  let parsed = PathBuf::from(raw);
-  if !parsed.exists() {
-    return Err("找不到要打开的文件".into());
-  }
-  let canon = parsed.canonicalize().map_err(|err| err.to_string())?;
-  let text = canon.to_string_lossy();
-  if let Some(stripped) = text.strip_prefix(r"\\?\") {
-    Ok(PathBuf::from(stripped))
+  String::from_utf8_lossy(&out).into_owned()
+}
+
+#[cfg(desktop)]
+fn strip_extended_path_prefix(path: PathBuf) -> PathBuf {
+  let text = path.to_string_lossy();
+  let Some(stripped) = text.strip_prefix(r"\\?\") else {
+    return path;
+  };
+  if stripped.len() >= 4 && stripped[..4].eq_ignore_ascii_case("UNC\\") {
+    PathBuf::from(format!(r"\\{}", stripped))
   } else {
-    Ok(canon)
+    PathBuf::from(stripped)
   }
 }
 
 #[cfg(desktop)]
-fn collect_open_paths<I, S>(args: I) -> Vec<String>
+fn normalize_path(path: &str, cwd: Option<&Path>) -> Result<PathBuf, String> {
+  let mut raw = path.trim().trim_matches('"').to_string();
+  if let Some(stripped) = raw.strip_prefix("file:///") {
+    raw = decode_path_percent_encoding(stripped).replace('/', "\\");
+  } else if let Some(stripped) = raw.strip_prefix("file://") {
+    raw = decode_path_percent_encoding(stripped).replace('/', "\\");
+  } else {
+    raw = decode_path_percent_encoding(&raw);
+  }
+  let mut parsed = PathBuf::from(&raw);
+  if parsed.is_relative() {
+    let Some(base) = cwd else {
+      return Err("相对路径需要发送方工作目录".into());
+    };
+    parsed = base.join(parsed);
+  }
+  if !parsed.exists() {
+    return Err("找不到要打开的文件".into());
+  }
+  let canon = parsed.canonicalize().map_err(|err| err.to_string())?;
+  Ok(strip_extended_path_prefix(canon))
+}
+
+#[cfg(desktop)]
+fn collect_open_paths_with_cwd<I, S>(args: I, cwd: Option<&Path>) -> (Vec<String>, Vec<String>)
 where
   I: IntoIterator<Item = S>,
   S: AsRef<str>,
 {
   let mut files = Vec::new();
+  let mut errors = Vec::new();
   for arg in args {
     let value = arg.as_ref().trim();
     if value.is_empty() || value.starts_with('-') {
       continue;
     }
-    if let Ok(path) = normalize_path(value) {
-      if allowed_open_path(&path) {
+    match normalize_path(value, cwd) {
+      Ok(path) if allowed_open_path(&path) => {
         files.push(path.to_string_lossy().into_owned());
       }
+      Ok(_) => errors.push(format!("不支持打开这种文件：{value}")),
+      Err(reason) => errors.push(format!("无法打开“{value}”：{reason}")),
     }
   }
-  files
+  (files, errors)
 }
 
 #[cfg(desktop)]
-fn queue_open_paths(app: &tauri::AppHandle, paths: Vec<String>) {
+fn queue_open_paths(app: &tauri::AppHandle, paths: Vec<String>, errors: Vec<String>) {
+  if !errors.is_empty() {
+    if let Ok(mut queue) = app.state::<OpenPathErrors>().0.lock() {
+      queue.extend(errors);
+    }
+  }
   if paths.is_empty() {
     return;
   }
@@ -223,8 +268,16 @@ fn take_opened_files(app: tauri::AppHandle) -> Result<Vec<String>, String> {
 
 #[cfg(desktop)]
 #[tauri::command]
+fn take_open_path_errors(app: tauri::AppHandle) -> Result<Vec<String>, String> {
+  let state = app.state::<OpenPathErrors>();
+  let mut queue = state.0.lock().map_err(|err| err.to_string())?;
+  Ok(std::mem::take(&mut *queue))
+}
+
+#[cfg(desktop)]
+#[tauri::command]
 fn read_disk_file(app: tauri::AppHandle, path: String) -> Result<DiskFile, String> {
-  let resolved = normalize_path(&path)?;
+  let resolved = normalize_path(&path, std::env::current_dir().ok().as_deref())?;
   if !allowed_open_path(&resolved) {
     return Err("不支持打开这种文件".into());
   }
@@ -246,7 +299,7 @@ fn read_disk_file(app: tauri::AppHandle, path: String) -> Result<DiskFile, Strin
 #[cfg(desktop)]
 #[tauri::command]
 fn write_disk_file(app: tauri::AppHandle, path: String, bytes: Vec<u8>) -> Result<(), String> {
-  let resolved = normalize_path(&path)?;
+  let resolved = normalize_path(&path, std::env::current_dir().ok().as_deref())?;
   let state = app.state::<AllowedWrites>();
   let allowed = state.0.lock().map_err(|err| err.to_string())?;
   let permitted = allowed.iter().any(|item| item == &resolved)
@@ -292,11 +345,21 @@ pub fn run() {
   let builder = tauri::Builder::default();
   #[cfg(desktop)]
   let builder = builder
-    .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
-      let paths = collect_open_paths(argv.into_iter().skip(1));
-      queue_open_paths(app, paths);
+    .plugin(tauri_plugin_single_instance::init(|app, argv, cwd| {
+      let cwd = cwd.as_deref().map(Path::new);
+      let (paths, errors) = collect_open_paths_with_cwd(argv.into_iter().skip(1), cwd);
+      queue_open_paths(app, paths, errors);
     }))
-    .manage(OpenQueue(Mutex::new(collect_open_paths(std::env::args().skip(1)))))
+    .manage({
+      let (paths, errors) =
+        collect_open_paths_with_cwd(std::env::args().skip(1), std::env::current_dir().ok().as_deref());
+      OpenQueue(Mutex::new(paths))
+    })
+    .manage({
+      let (_, errors) =
+        collect_open_paths_with_cwd(std::env::args().skip(1), std::env::current_dir().ok().as_deref());
+      OpenPathErrors(Mutex::new(errors))
+    })
     .manage(AllowedWrites(Mutex::new(HashSet::new())));
   #[cfg(target_os = "android")]
   let builder = builder
@@ -323,6 +386,8 @@ pub fn run() {
       export_document,
       #[cfg(desktop)]
       take_opened_files,
+      #[cfg(desktop)]
+      take_open_path_errors,
       #[cfg(desktop)]
       read_disk_file,
       #[cfg(desktop)]

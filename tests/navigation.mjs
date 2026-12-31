@@ -202,6 +202,7 @@ try {
       invoke: async (cmd, args) => {
         switch (cmd) {
           case 'plugin:event|listen': return 1
+          case 'take_open_path_errors': return []
           case 'take_opened_files': return [...disk.keys()]
           case 'read_disk_file': return { path: args.path, name: args.path.slice(3), bytes: disk.get(args.path) }
           case 'write_disk_file': disk.set(args.path, args.bytes); return
@@ -220,11 +221,13 @@ try {
   await desktop.waitForSelector('.paper h4')
   assert.equal(await desktop.locator('.file-tab').count(), 2)
   await desktop.fill('.paper', '应写回原始文档')
+  await desktop.click('button[data-act="save"]')
+  await desktop.waitForSelector('text=已保存到原件')
   await desktop.click('.file-tab:has-text("阅读") .tab-close')
   await desktop.waitForSelector('.pdf-stage')
   await desktop.evaluate(() => window.reopen('C:\\阅读.docx'))
   await desktop.locator('.paper').getByText('应写回原始文档').waitFor()
-  console.log('✓ Desktop IPC contract: open multiple files, reactivate tab and reopen written DOCX')
+  console.log('✓ Desktop IPC contract: open multiple files, explicit save writes back, reopen shows disk content')
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

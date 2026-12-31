@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "test": "npm run test:phone && node tests/navigation.mjs && node tests/image-gestures.mjs",
+    "test": "node tests/errors.mjs && node tests/desktop-open.mjs && npm run test:phone && node tests/navigation.mjs && node tests/image-gestures.mjs",
     "test:phone": "npm run build && node tests/phone.mjs",
     "preview": "vite preview",
     "tauri": "tauri",

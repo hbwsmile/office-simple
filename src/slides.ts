@@ -113,7 +113,7 @@ export function renderSlides(root: HTMLElement, host: EditorHost): () => void {
   const pathEl = root.querySelector<HTMLElement>('[data-path]')!
   pathEl.textContent = sourcePathLabel(file)
 
-  const { persist, schedule } = editorSave(host, saveState, () => {
+  const { persist, schedule, saveToSource } = editorSave(host, saveState, () => {
     file.title = titleInput.value.trim() || '未命名演示'
     file.slides = doc
   })
@@ -388,7 +388,7 @@ export function renderSlides(root: HTMLElement, host: EditorHost): () => void {
   root.querySelector('.topbar')!.addEventListener('click', (ev) => {
     const act = (ev.target as HTMLElement).closest('button')?.getAttribute('data-act')
     if (act === 'back') host.onBack()
-    if (act === 'save') void persist()
+    if (act === 'save') void saveToSource()
     if (act === 'present') startPresent()
     if (act === 'export') {
       void persist().then(async saved => {
@@ -426,7 +426,7 @@ export function renderSlides(root: HTMLElement, host: EditorHost): () => void {
   const onKey = (ev: KeyboardEvent) => {
     if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 's') {
       ev.preventDefault()
-      void persist()
+      void saveToSource()
     }
     if (!presenting) return
     if (ev.key === 'Escape') stopPresent()
