@@ -173,8 +173,12 @@ button { cursor: pointer; }
 .pdf-pages { display: flex; flex-direction: column; align-items: center; gap: 16px; width: max-content; min-width: 100%; flex: none; }
 .pdf-pages[hidden] { display: none; }
 .viewer-stage canvas { background: white; box-shadow: var(--shadow); }
-.image-stage { justify-content: flex-start; }
-.image-stage img { flex: none; margin: auto; background: white; box-shadow: var(--shadow); max-width: none; }
+.image-stage { justify-content: flex-start; overflow-anchor: none; }
+.image-stage img {
+  flex: none; margin: auto; background: white; box-shadow: var(--shadow); max-width: none;
+  user-select: none; cursor: grab;
+}
+.image-stage.dragging, .image-stage.dragging img { cursor: grabbing; }
 
 .text-wrap { flex: 1; min-height: 0; min-width: 0; padding: 16px; display: flex; }
 .text-editor, .markdown-preview {
