@@ -1,6 +1,8 @@
 import { saveFile } from './db.ts'
 import { sourcePathLabel } from './desktop.ts'
-import { escapeHtml } from './ids.ts'
+import { downloadBlob, escapeHtml } from './ids.ts'
+import { mimeOf } from './media.ts'
+import { encodeTextBytes, isTextFormat } from './text-codec.ts'
 import type { OfficeFile } from './types.ts'
 
 type TextHost = {
@@ -87,6 +89,7 @@ export function renderText(root: HTMLElement, host: TextHost): () => void {
         <span class="save-path" data-path></span>
         <div class="spacer"></div>
         ${isMarkdown ? '<button class="ghost" data-act="preview">预览</button>' : ''}
+        <button class="ghost" data-act="export">导出文本</button>
         <button class="primary" data-act="save">保存</button>
       </header>
       <div class="text-wrap">
@@ -142,7 +145,14 @@ export function renderText(root: HTMLElement, host: TextHost): () => void {
   titleInput.addEventListener('input', schedule)
   root.querySelector('[data-act="back"]')!.addEventListener('click', () => {
     window.clearTimeout(timer)
-    void persist().finally(() => host.onBack())
+    void persist().then(host.onBack)
+  })
+  root.querySelector('[data-act="export"]')!.addEventListener('click', async () => {
+    window.clearTimeout(timer)
+    await persist()
+    const format = file.sourceFormat && isTextFormat(file.sourceFormat) ? file.sourceFormat : 'txt'
+    const bytes = encodeTextBytes(editor.value, file.textDoc!.encoding)
+    await downloadBlob(new Blob([bytes.slice()], { type: mimeOf(format) }), `${file.title}.${format}`)
   })
   root.querySelector('[data-act="save"]')!.addEventListener('click', () => {
     window.clearTimeout(timer)
@@ -162,5 +172,6 @@ export function renderText(root: HTMLElement, host: TextHost): () => void {
   return () => {
     window.clearTimeout(timer)
     window.removeEventListener('keydown', onKey)
+    if (saveState.textContent === '未保存') void persist()
   }
 }

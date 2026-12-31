@@ -1,3 +1,5 @@
+import { desktopInvoke, isAndroidApp } from './desktop.ts'
+
 export function uid(prefix = 'id'): string {
   return `${prefix}_${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36).slice(-4)}`
 }
@@ -12,7 +14,27 @@ export function formatTime(ts: number): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
-export function downloadBlob(blob: Blob, filename: string): void {
+const officeMime: Record<string, string> = {
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+}
+
+export async function downloadBlob(blob: Blob, filename: string): Promise<void> {
+  if (isAndroidApp()) {
+    const extension = filename.split('.').pop()!
+    try {
+      await desktopInvoke('export_document', {
+        filename: filename.replace(/[\\/:*?"<>|]/g, '_'),
+        mime: officeMime[extension] || blob.type || 'application/octet-stream',
+        bytes: Array.from(new Uint8Array(await blob.arrayBuffer())),
+      })
+    } catch (err) {
+      console.error(err)
+      alert('导出失败，请检查保存位置和可用空间。')
+    }
+    return
+  }
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
@@ -25,8 +47,12 @@ export function pickFile(accept: string): Promise<File | null> {
   return new Promise((resolve) => {
     const input = document.createElement('input')
     input.type = 'file'
-    input.accept = accept
+    // Android providers may report e.g. .md or .ini as generic binary data.
+    input.accept = isAndroidApp()
+      ? accept.includes('text/plain') ? '*/*' : accept.includes('image/') ? 'image/*' : accept.split(',').filter(t => t.includes('/')).join(',')
+      : accept
     input.onchange = () => resolve(input.files?.[0] ?? null)
+    input.oncancel = () => resolve(null)
     input.click()
   })
 }
