@@ -30,8 +30,11 @@ export function startApp(root: HTMLElement): void {
 
   // Serialize user clicks, browser history and Windows file-open events.
   // Never discard the current editor or close its tab if saving fails.
-  function navigate(target?: OfficeFile | string, options: { fromHistory?: boolean; closing?: string } = {}) {
-    const { fromHistory, closing } = options
+  function navigate(
+    target?: OfficeFile | string,
+    options: { fromHistory?: boolean; closing?: string; external?: boolean } = {},
+  ) {
+    const { fromHistory, closing, external } = options
     transitions = transitions.then(async () => {
       if (closing && active?.file.id !== closing) {
         tabs.remove(closing)
@@ -41,13 +44,18 @@ export function startApp(root: HTMLElement): void {
       if (active && active.file.id === next) return
       if (!next && !active && view.querySelector('.home')) return
       const file = typeof next === 'string' ? await getFile(next) : next
-      view.inert = true
-      const saved = await flush()
-      view.inert = false
-      if (!saved) {
-        if (fromHistory && active) history.pushState({ fromHome: true }, '', fileHash(active.file))
-        alert('保存失败，已保留当前编辑。请检查存储空间或文件权限后重试。')
-        return
+      if (external) {
+        // Match 1.0.1: opening from Explorer must not block on autosave/write-back failures.
+        void Promise.resolve(flush()).catch(() => undefined)
+      } else {
+        view.inert = true
+        const saved = await flush()
+        view.inert = false
+        if (!saved) {
+          if (fromHistory && active) history.pushState({ fromHome: true }, '', fileHash(active.file))
+          alert('保存失败，已保留当前编辑。请检查存储空间或文件权限后重试。')
+          return
+        }
       }
       const hash = fileHash(file)
       if ((location.hash || '#/') !== hash) {

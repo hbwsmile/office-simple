@@ -1,4 +1,5 @@
 import { tryCacheOpenedFile } from './cache-open.ts'
+import { bytesFromBase64 } from './disk-bytes.ts'
 import { desktopInvoke, desktopListen, isDesktopApp } from './desktop.ts'
 import { userErrorMessage, stageError } from './errors.ts'
 import { now, uid } from './ids.ts'
@@ -9,7 +10,7 @@ import type { OfficeFile } from './types.ts'
 type DiskFile = {
   path: string
   name: string
-  bytes: number[]
+  bytes_base64: string
 }
 
 export async function openDiskPath(path: string): Promise<OfficeFile> {
@@ -22,6 +23,10 @@ export async function openDiskPath(path: string): Promise<OfficeFile> {
   return openDiskPayload(disk)
 }
 
+function diskBytes(disk: DiskFile): Uint8Array {
+  return bytesFromBase64(disk.bytes_base64)
+}
+
 async function openDiskPayload(disk: DiskFile): Promise<OfficeFile> {
   const format = formatFromName(disk.name)
   if (!format) throw stageError('parse', null, '不支持打开这种文件')
@@ -29,7 +34,7 @@ async function openDiskPayload(disk: DiskFile): Promise<OfficeFile> {
   if (format === 'qj') {
     let parsed: OfficeFile
     try {
-      parsed = JSON.parse(new TextDecoder().decode(new Uint8Array(disk.bytes))) as OfficeFile
+      parsed = JSON.parse(new TextDecoder().decode(diskBytes(disk))) as OfficeFile
     } catch (err) {
       throw stageError('parse', err, '无效的 .qj 文件')
     }
@@ -44,18 +49,19 @@ async function openDiskPayload(disk: DiskFile): Promise<OfficeFile> {
   if (format === 'pdf' || isImageFormat(format)) {
     return createViewerFile({
       name: disk.name,
-      bytes: new Uint8Array(disk.bytes),
+      bytes: diskBytes(disk),
       sourcePath: disk.path,
     })
   }
   if (isTextFormat(format)) {
     return createTextFile({
       name: disk.name,
-      bytes: new Uint8Array(disk.bytes),
+      bytes: diskBytes(disk),
       sourcePath: disk.path,
     })
   }
-  return importOfficeFile(disk.name, new Uint8Array(disk.bytes).buffer, disk.path)
+  const bytes = diskBytes(disk).slice()
+  return importOfficeFile(disk.name, bytes.buffer, disk.path)
 }
 
 export async function importOfficeFile(name: string, buffer: ArrayBuffer, sourcePath?: string): Promise<OfficeFile> {
@@ -84,22 +90,33 @@ export async function importOfficeFile(name: string, buffer: ArrayBuffer, source
   return tryCacheOpenedFile(file)
 }
 
+type OpenHandler = (
+  target: OfficeFile | string,
+  options?: { external?: boolean },
+) => void | Promise<void>
+
 export async function bindOpenedFiles(
-  onOpen: (file: OfficeFile | string) => Promise<void>,
+  onOpen: OpenHandler,
   idForPath: (path: string) => string | undefined,
 ): Promise<void> {
   if (!isDesktopApp()) return
   const opening = new Set<string>()
-  const pathErrors = await desktopInvoke<string[]>('take_open_path_errors')
-  for (const message of pathErrors) {
-    alert(message)
+  try {
+    const pathErrors = await desktopInvoke<string[]>('take_open_path_errors')
+    for (const message of pathErrors) {
+      alert(message)
+    }
+  } catch (err) {
+    console.warn('take_open_path_errors unavailable', err)
   }
   const openPaths = async (paths: string[]) => {
     for (const path of paths) {
       if (opening.has(path)) continue
       opening.add(path)
       try {
-        await onOpen(idForPath(path) ?? await openDiskPath(path))
+        const existing = idForPath(path)
+        if (existing) await onOpen(existing)
+        else await onOpen(await openDiskPath(path), { external: true })
       } catch (err) {
         console.error(err)
         alert(userErrorMessage(err, '无法打开文件'))

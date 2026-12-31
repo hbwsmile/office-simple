@@ -190,10 +190,14 @@ try {
   await native.getByText('失败后重试').waitFor()
   console.log('✓ Android IPC contract: slow autosave, blocked close on failure, retry and single-step back')
 
+  const b64 = (buf) => Buffer.from(buf).toString('base64')
   const desktop = await newPage()
-  await desktop.addInitScript(({ docx, pdf }) => {
+  await desktop.addInitScript(({ docxB64, pdfB64 }) => {
     const files = new Map()
-    const disk = new Map([['C:\\阅读.docx', docx], ['C:\\日程.pdf', pdf]])
+    const disk = new Map([
+      ['C:\\阅读.docx', docxB64],
+      ['C:\\日程.pdf', pdfB64],
+    ])
     window.__TAURI_INTERNALS__ = {
       transformCallback(handler) {
         window.reopen = path => handler({ payload: [path] })
@@ -204,8 +208,8 @@ try {
           case 'plugin:event|listen': return 1
           case 'take_open_path_errors': return []
           case 'take_opened_files': return [...disk.keys()]
-          case 'read_disk_file': return { path: args.path, name: args.path.slice(3), bytes: disk.get(args.path) }
-          case 'write_disk_file': disk.set(args.path, args.bytes); return
+          case 'read_disk_file': return { path: args.path, name: args.path.slice(3), bytes_base64: disk.get(args.path) }
+          case 'write_disk_file': disk.set(args.path, args.bytes_base64); return
           case 'storage_dir': return 'C:\\青简'
           case 'save_file': files.set(args.file.id, structuredClone(args.file)); return
           case 'list_files': return structuredClone([...files.values()])
@@ -214,7 +218,7 @@ try {
         }
       },
     }
-  }, { docx: [...word], pdf: [...pdf] })
+  }, { docxB64: b64(word), pdfB64: b64(Buffer.from(pdf)) })
   await desktop.goto(url)
   await desktop.waitForSelector('.pdf-stage canvas')
   await desktop.evaluate(() => window.reopen('C:\\阅读.docx'))

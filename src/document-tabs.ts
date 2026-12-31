@@ -1,4 +1,5 @@
 import './navigation.css'
+import { pathKey } from './path-key.ts'
 import { KIND_LABEL, type OfficeFile } from './types.ts'
 
 export type ReadingPosition = {
@@ -55,7 +56,7 @@ export function documentTabs(open: (id?: string) => void, close: (id: string) =>
       node.querySelector<HTMLButtonElement>('.tab-open')!.onclick = () => open(id)
       node.querySelector<HTMLButtonElement>('.tab-close')!.onclick = () => close(id)
       list.append(node)
-      tab = { node, position: {}, path: file.sourcePath }
+      tab = { node, position: {}, path: file.sourcePath ? pathKey(file.sourcePath) : undefined }
       tabs.set(id, tab)
     }
     bar.hidden = false
@@ -76,8 +77,9 @@ export function documentTabs(open: (id?: string) => void, close: (id: string) =>
     return ids[index + 1] ?? ids[index - 1]
   }
   function idForPath(path: string) {
+    const key = pathKey(path)
     for (const [id, tab] of tabs) {
-      if (tab.path === path) return id
+      if (tab.path === key) return id
     }
   }
   return { bar, select, rename, remove, neighbor, idForPath }

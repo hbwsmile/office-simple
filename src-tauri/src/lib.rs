@@ -17,7 +17,7 @@ struct AllowedWrites(Mutex<HashSet<PathBuf>>);
 struct DiskFile {
   path: String,
   name: String,
-  bytes: Vec<u8>,
+  bytes_base64: String,
 }
 
 fn files_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
@@ -263,6 +263,7 @@ fn take_open_path_errors(app: tauri::AppHandle) -> Result<Vec<String>, String> {
 #[cfg(desktop)]
 #[tauri::command]
 fn read_disk_file(app: tauri::AppHandle, path: String) -> Result<DiskFile, String> {
+  use base64::{engine::general_purpose::STANDARD, Engine as _};
   let resolved = normalize_path(&path, std::env::current_dir().ok().as_deref())?;
   if !allowed_open_path(&resolved) {
     return Err("不支持打开这种文件".into());
@@ -274,17 +275,21 @@ fn read_disk_file(app: tauri::AppHandle, path: String) -> Result<DiskFile, Strin
   Ok(DiskFile {
     name: resolved
       .file_name()
-      .and_then(|name| name.to_str())
-      .unwrap_or("未命名")
-      .to_string(),
+      .map(|name| name.to_string_lossy().into_owned())
+      .filter(|name| !name.is_empty())
+      .unwrap_or_else(|| "未命名".into()),
     path: resolved.to_string_lossy().into_owned(),
-    bytes,
+    bytes_base64: STANDARD.encode(bytes),
   })
 }
 
 #[cfg(desktop)]
 #[tauri::command]
-fn write_disk_file(app: tauri::AppHandle, path: String, bytes: Vec<u8>) -> Result<(), String> {
+fn write_disk_file(app: tauri::AppHandle, path: String, bytes_base64: String) -> Result<(), String> {
+  use base64::{engine::general_purpose::STANDARD, Engine as _};
+  let bytes = STANDARD
+    .decode(bytes_base64.trim())
+    .map_err(|err| err.to_string())?;
   let resolved = normalize_path(&path, std::env::current_dir().ok().as_deref())?;
   let state = app.state::<AllowedWrites>();
   let allowed = state.0.lock().map_err(|err| err.to_string())?;
