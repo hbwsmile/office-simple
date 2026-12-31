@@ -63,3 +63,7 @@ npm run desktop:build
 ```
 
 Linux 构建产物在 `src-tauri/target/release/` 和 `src-tauri/target/release/bundle/`。Windows 安装包需要在 Windows 上安装 Visual Studio Build Tools 与 WebView2 后再执行同一条打包命令。
+
+## 许可证
+
+青简采用 [Apache License 2.0](LICENSE) 许可。
