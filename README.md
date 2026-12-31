@@ -29,6 +29,12 @@
 
 桌面版将文件保存在首页显示的本机目录，使用 `.qj` 格式。编辑器顶部若显示「保存到」，请核对写回路径。网页版数据只存在当前浏览器的 IndexedDB 中。分享文档、表格或演示时，使用编辑器的「导出」按钮。
 
+## 文件标签、目录与图片操作（当前源码版）
+
+- 点顶部「首页」继续打开其他文件，点标签切换，点「×」关闭标签，不会删除文件。切换或关闭前会先保存编辑，保存失败时保留当前页面。标签列表仅在本次运行期间保留。
+- 点「目录」展开或收起大纲。Word 文档使用「标题 1」至「标题 6」生成目录；PDF 显示内嵌书签，也能输入页码跳转。点选条目即可定位，手机上目录会自动收起。
+- 查看图片时，滚动鼠标滚轮可围绕指针缩放，按住左键拖动可平移。手机上用工具栏缩放，放大后滑动查看；点「适应窗口」恢复全图。
+
 ## 支持的格式
 
 | 类型 | 格式 | 常用操作 |
@@ -86,7 +92,9 @@ npm run android:debug
 
 生成 `src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk`（仅含 `arm64-v8a`，使用 Android 调试证书，不是正式发行包）。连接已允许 USB 调试的手机后，可使用 `adb install -r` 安装该文件，或用 `npm run android:dev` 联调。
 
-浏览器回归检查：执行 `npx playwright install chromium` 后运行 `npm run test:phone`。也可用环境变量 `CHROME_PATH` 指定本地 Chrome，`PHONE_SHOTS` 指定截图目录。测试覆盖触摸布局、Office 导入导出、文本预览、阅读器缩放和模拟的 Android 通信；手机系统选择器与软键盘仍需真机验证。
+### 浏览器回归检查
+
+执行 `npx playwright install chromium` 后运行 `npm test`，或通过 `CHROME_PATH` 指定本地 Chrome。完整测试会构建一次，依次检查手机布局与 Office 导入导出、文件切换与保存、Word/PDF 目录、图片滚轮缩放和拖动，以及模拟的 Android 和 Windows 通信。仅运行手机基础检查可用 `npm run test:phone`，指定 `PHONE_SHOTS` 可保存该套件的截图。系统文件选择器与软键盘仍需真机验证。
 
 ## 许可证
 

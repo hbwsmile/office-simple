@@ -42,7 +42,7 @@ export function renderImage(root: HTMLElement, host: ViewerHost): () => void {
   let scale = 1
   let minScale = 0.1
   let fit = true
-  let drag: { id: number; x: number; y: number } | undefined
+  let drag: { id: number; x: number; y: number; left?: number; top?: number } | undefined
 
   const apply = () => {
     if (!image.naturalWidth) return
@@ -121,9 +121,11 @@ export function renderImage(root: HTMLElement, host: ViewerHost): () => void {
   image.addEventListener('pointermove', event => {
     if (drag?.id !== event.pointerId || !(event.buttons & 1)) return
     if (!image.style.margin) anchor()
-    stage.scrollBy(drag.x - event.clientX, drag.y - event.clientY)
-    drag.x = event.clientX
-    drag.y = event.clientY
+    // Use the original offset after anchoring, not a rounded scroll delta
+    // per event. Small mouse movements can be fractions of a CSS pixel.
+    drag.left ??= stage.scrollLeft
+    drag.top ??= stage.scrollTop
+    stage.scrollTo(drag.left + drag.x - event.clientX, drag.top + drag.y - event.clientY)
   })
   image.addEventListener('lostpointercapture', event => {
     if (drag?.id !== event.pointerId) return

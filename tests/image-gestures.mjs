@@ -52,12 +52,13 @@ try {
     await page.mouse.move(x, y)
     await page.mouse.down()
     assert.equal(await image.evaluate(el => getComputedStyle(el).cursor), 'grabbing')
-    await page.mouse.move(x - 90, y + 60, { steps: 5 })
+    // Fractional motion per event must not accumulate scroll rounding errors.
+    await page.mouse.move(x - 37, y + 72, { steps: 7 })
     await page.mouse.up()
     await page.mouse.move(x, y)
     const after = await image.boundingBox()
-    near(after.x, before.x - 90)
-    near(after.y, before.y + 60)
+    near(after.x, before.x - 37)
+    near(after.y, before.y + 72)
     assert.equal(await image.evaluate(el => getComputedStyle(el).cursor), 'grab')
   }
   await pan()
