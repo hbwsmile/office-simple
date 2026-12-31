@@ -59,13 +59,26 @@ export function renderPdf(root: HTMLElement, host: ViewerHost): () => void {
     pages.hidden = true
   }
 
+  const stageContentWidth = () => {
+    const style = getComputedStyle(stage)
+    const pad = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight)
+    return Math.max(1, stage.clientWidth - pad)
+  }
+
+  const widestPage = async () => {
+    if (!pdf) return 1
+    let widest = 1
+    for (let pageNum = 1; pageNum <= pdf.numPages; pageNum += 1) {
+      const page = await pdf.getPage(pageNum)
+      widest = Math.max(widest, page.getViewport({ scale: 1 }).width)
+    }
+    return widest
+  }
+
   const usedScale = async () => {
     if (!pdf) return scale
-    const page = await pdf.getPage(1)
-    const base = page.getViewport({ scale: 1 })
     if (!fitWidth) return scale
-    const width = Math.max(320, stage.clientWidth - 48)
-    return Math.min(2.4, Math.max(0.6, width / base.width))
+    return stageContentWidth() / (await widestPage())
   }
 
   const draw = async () => {
@@ -115,6 +128,13 @@ export function renderPdf(root: HTMLElement, host: ViewerHost): () => void {
       if (closed || gen !== renderGen) return
       if (err && typeof err === 'object' && 'name' in err && err.name === 'RenderingCancelledException') return
       setStatus('无法显示页面')
+      return
+    }
+    if (fitWidth && !closed && gen === renderGen) {
+      const fitted = await usedScale()
+      if (Math.abs(fitted - scale) > 0.005) {
+        void draw()
+      }
     }
   }
 
@@ -154,11 +174,17 @@ export function renderPdf(root: HTMLElement, host: ViewerHost): () => void {
     void draw()
   })
 
+  const onResize = () => {
+    if (fitWidth) void draw()
+  }
+  window.addEventListener('resize', onResize)
+
   void load()
 
   return () => {
     closed = true
     renderGen += 1
+    window.removeEventListener('resize', onResize)
     for (const task of tasks) task.cancel()
     void loading?.destroy()
   }

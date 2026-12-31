@@ -45,8 +45,11 @@ export function renderImage(root: HTMLElement, host: ViewerHost): () => void {
   const apply = () => {
     if (!image.naturalWidth) return
     if (fit) {
-      const maxW = Math.max(240, stage.clientWidth - 48)
-      const maxH = Math.max(240, stage.clientHeight - 48)
+      const style = getComputedStyle(stage)
+      const padX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight)
+      const padY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom)
+      const maxW = Math.max(1, stage.clientWidth - padX)
+      const maxH = Math.max(1, stage.clientHeight - padY)
       scale = Math.min(1, maxW / image.naturalWidth, maxH / image.naturalHeight)
       if (image.naturalWidth < 480 && image.naturalHeight < 480) {
         scale = Math.min(2, Math.max(scale, Math.min(maxW / image.naturalWidth, maxH / image.naturalHeight, 1.6)))
@@ -54,6 +57,7 @@ export function renderImage(root: HTMLElement, host: ViewerHost): () => void {
     }
     image.style.width = `${Math.round(image.naturalWidth * scale)}px`
     image.style.height = `${Math.round(image.naturalHeight * scale)}px`
+    image.style.maxWidth = fit ? '100%' : 'none'
     zoomLabel.textContent = `${Math.round(scale * 100)}%`
   }
 
@@ -66,6 +70,9 @@ export function renderImage(root: HTMLElement, host: ViewerHost): () => void {
       image.hidden = false
       fit = true
       apply()
+      requestAnimationFrame(() => {
+        if (fit) apply()
+      })
     }
     image.onerror = () => {
       status.hidden = false
