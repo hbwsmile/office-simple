@@ -13,20 +13,45 @@ function blankSlide(): Slide {
   return { id: uid('slide'), background: '#f7f1e6', elements: [] }
 }
 
-function makeEl(kind: SlideElKind): SlideEl {
+function overlaps(a: SlideEl, b: { x: number; y: number; w: number; h: number }, pad = 1.5): boolean {
+  return !(
+    a.x + a.w + pad <= b.x ||
+    b.x + b.w + pad <= a.x ||
+    a.y + a.h + pad <= b.y ||
+    b.y + b.h + pad <= a.y
+  )
+}
+
+function placeEl(slide: Slide, kind: SlideElKind): { x: number; y: number; w: number; h: number } {
+  const w = kind === 'text' ? 36 : 22
+  const h = kind === 'text' ? 12 : 18
+  for (let y = 44; y <= 100 - h - 4; y += 4) {
+    for (let x = 8; x <= 100 - w - 4; x += 4) {
+      const box = { x, y, w, h }
+      if (!slide.elements.some((el) => overlaps(el, box))) return box
+    }
+  }
+  const n = slide.elements.length
+  return {
+    x: Math.min(70, 10 + (n % 5) * 4),
+    y: Math.min(78, 46 + (n % 4) * 4),
+    w,
+    h,
+  }
+}
+
+function makeEl(slide: Slide, kind: SlideElKind): SlideEl {
+  const box = placeEl(slide, kind)
   return {
     id: uid('el'),
     kind,
-    x: kind === 'text' ? 12 : 20,
-    y: kind === 'text' ? 18 : 24,
-    w: kind === 'text' ? 50 : 24,
-    h: kind === 'text' ? 16 : 22,
+    ...box,
     text: kind === 'text' ? '双击编辑文字' : '',
     fill: kind === 'text' ? 'transparent' : '#2f6f5e',
     color: kind === 'text' ? '#1e3d36' : '#f7f1e6',
-    fontSize: kind === 'text' ? 24 : 16,
+    fontSize: kind === 'text' ? 22 : 16,
     bold: false,
-    align: 'left',
+    align: kind === 'text' ? 'left' : 'center',
   }
 }
 
@@ -108,7 +133,7 @@ export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
 
   const drawEl = (el: SlideEl, editable: boolean) => {
     const node = document.createElement('div')
-    node.className = `slide-el ${el.kind}${selected === el.id ? ' selected' : ''}`
+    node.className = `slide-el ${el.kind} align-${el.align}${selected === el.id ? ' selected' : ''}`
     node.dataset.id = el.id
     node.style.left = `${el.x}%`
     node.style.top = `${el.y}%`
@@ -134,7 +159,7 @@ export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
       text.addEventListener('mousedown', (ev) => ev.stopPropagation())
     }
     node.append(text)
-    if (editable) {
+    if (editable && selected === el.id) {
       const handle = document.createElement('span')
       handle.className = 'resize-handle'
       node.append(handle)
@@ -192,11 +217,11 @@ export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
       const dx = (dxPx / rect.width) * 100
       const dy = (dyPx / rect.height) * 100
       if (handle) {
-        el.w = Math.max(6, orig.w + dx)
-        el.h = Math.max(6, orig.h + dy)
+        el.w = Math.min(100 - el.x, Math.max(8, orig.w + dx))
+        el.h = Math.min(100 - el.y, Math.max(8, orig.h + dy))
       } else {
-        el.x = Math.min(94, Math.max(0, orig.x + dx))
-        el.y = Math.min(94, Math.max(0, orig.y + dy))
+        el.x = Math.min(100 - el.w, Math.max(0, orig.x + dx))
+        el.y = Math.min(100 - el.h, Math.max(0, orig.y + dy))
       }
       const live = stage.querySelector<HTMLElement>(`[data-id="${el.id}"]`)
       if (live) {
@@ -239,6 +264,7 @@ export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
     if (act === 'add-slide') {
       doc.slides.splice(index + 1, 0, blankSlide())
       index += 1
+      selected = null
     }
     if (act === 'dup-slide') {
       const copy = structuredClone(current())
@@ -246,6 +272,7 @@ export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
       copy.elements = copy.elements.map((el) => ({ ...el, id: uid('el') }))
       doc.slides.splice(index + 1, 0, copy)
       index += 1
+      selected = null
     }
     if (act === 'up-slide' && index > 0) {
       ;[doc.slides[index - 1], doc.slides[index]] = [doc.slides[index], doc.slides[index - 1]]
@@ -260,7 +287,7 @@ export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
       index = Math.min(index, doc.slides.length - 1)
     }
     if (add) {
-      const el = makeEl(add)
+      const el = makeEl(current(), add)
       current().elements.push(el)
       selected = el.id
       paint()
