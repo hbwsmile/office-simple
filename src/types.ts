@@ -1,0 +1,67 @@
+export type FileKind = 'writer' | 'sheet' | 'slides'
+
+export type WriterDoc = {
+  html: string
+}
+
+export type CellAlign = 'left' | 'center' | 'right'
+
+export type SheetCell = {
+  raw: string
+  bold?: boolean
+  italic?: boolean
+  underline?: boolean
+  align?: CellAlign
+  fill?: string
+  color?: string
+}
+
+export type SheetDoc = {
+  rows: number
+  cols: number
+  cells: Record<string, SheetCell>
+}
+
+export type SlideElKind = 'text' | 'rect' | 'ellipse' | 'triangle'
+
+export type SlideEl = {
+  id: string
+  kind: SlideElKind
+  x: number
+  y: number
+  w: number
+  h: number
+  text: string
+  fill: string
+  color: string
+  fontSize: number
+  bold: boolean
+  align: CellAlign
+}
+
+export type Slide = {
+  id: string
+  background: string
+  elements: SlideEl[]
+}
+
+export type SlidesDoc = {
+  slides: Slide[]
+}
+
+export type OfficeFile = {
+  id: string
+  kind: FileKind
+  title: string
+  createdAt: number
+  updatedAt: number
+  writer?: WriterDoc
+  sheet?: SheetDoc
+  slides?: SlidesDoc
+}
+
+export const KIND_LABEL: Record<FileKind, string> = {
+  writer: '文档',
+  sheet: '表格',
+  slides: '演示',
+}
