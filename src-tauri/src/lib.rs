@@ -17,7 +17,7 @@ struct AllowedWrites(Mutex<HashSet<PathBuf>>);
 struct DiskFile {
   path: String,
   name: String,
-  bytes_base64: String,
+  bytes: Vec<u8>,
 }
 
 fn files_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
@@ -249,7 +249,8 @@ fn storage_dir(app: tauri::AppHandle) -> Result<String, String> {
 fn take_opened_files(app: tauri::AppHandle) -> Result<Vec<String>, String> {
   let state = app.state::<OpenQueue>();
   let mut queue = state.0.lock().map_err(|err| err.to_string())?;
-  Ok(std::mem::take(&mut *queue))
+  let paths = std::mem::take(&mut *queue);
+  Ok(paths)
 }
 
 #[cfg(desktop)]
@@ -263,7 +264,6 @@ fn take_open_path_errors(app: tauri::AppHandle) -> Result<Vec<String>, String> {
 #[cfg(desktop)]
 #[tauri::command]
 fn read_disk_file(app: tauri::AppHandle, path: String) -> Result<DiskFile, String> {
-  use base64::{engine::general_purpose::STANDARD, Engine as _};
   let resolved = normalize_path(&path, std::env::current_dir().ok().as_deref())?;
   if !allowed_open_path(&resolved) {
     return Err("不支持打开这种文件".into());
@@ -279,17 +279,13 @@ fn read_disk_file(app: tauri::AppHandle, path: String) -> Result<DiskFile, Strin
       .filter(|name| !name.is_empty())
       .unwrap_or_else(|| "未命名".into()),
     path: resolved.to_string_lossy().into_owned(),
-    bytes_base64: STANDARD.encode(bytes),
+    bytes,
   })
 }
 
 #[cfg(desktop)]
 #[tauri::command]
-fn write_disk_file(app: tauri::AppHandle, path: String, bytes_base64: String) -> Result<(), String> {
-  use base64::{engine::general_purpose::STANDARD, Engine as _};
-  let bytes = STANDARD
-    .decode(bytes_base64.trim())
-    .map_err(|err| err.to_string())?;
+fn write_disk_file(app: tauri::AppHandle, path: String, bytes: Vec<u8>) -> Result<(), String> {
   let resolved = normalize_path(&path, std::env::current_dir().ok().as_deref())?;
   let state = app.state::<AllowedWrites>();
   let allowed = state.0.lock().map_err(|err| err.to_string())?;
@@ -342,7 +338,7 @@ pub fn run() {
       queue_open_paths(app, paths, errors);
     }))
     .manage({
-      let (paths, errors) =
+      let (paths, _) =
         collect_open_paths_with_cwd(std::env::args().skip(1), std::env::current_dir().ok().as_deref());
       OpenQueue(Mutex::new(paths))
     })

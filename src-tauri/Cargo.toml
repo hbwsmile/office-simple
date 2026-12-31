@@ -1,6 +1,6 @@
 [package]
 name = "qingjian"
-version = "1.0.4"
+version = "1.0.5"
 description = "青简桌面版"
 authors = ["青简"]
 license = ""
@@ -23,7 +23,6 @@ tauri = { version = "2.13.1", features = [] }
 tauri-plugin-log = "2"
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
-base64 = "0.22"
 tauri-plugin-single-instance = "2.4.5"
 url = "2.5"
 

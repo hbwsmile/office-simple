@@ -1,5 +1,4 @@
 import { tryCacheOpenedFile } from './cache-open.ts'
-import { bytesFromBase64 } from './disk-bytes.ts'
 import { desktopInvoke, desktopListen, isDesktopApp } from './desktop.ts'
 import { userErrorMessage, stageError } from './errors.ts'
 import { now, uid } from './ids.ts'
@@ -10,7 +9,7 @@ import type { OfficeFile } from './types.ts'
 type DiskFile = {
   path: string
   name: string
-  bytes_base64: string
+  bytes: number[]
 }
 
 export async function openDiskPath(path: string): Promise<OfficeFile> {
@@ -24,7 +23,7 @@ export async function openDiskPath(path: string): Promise<OfficeFile> {
 }
 
 function diskBytes(disk: DiskFile): Uint8Array {
-  return bytesFromBase64(disk.bytes_base64)
+  return new Uint8Array(disk.bytes)
 }
 
 async function openDiskPayload(disk: DiskFile): Promise<OfficeFile> {

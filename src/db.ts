@@ -1,4 +1,3 @@
-import { bytesToBase64 } from './disk-bytes.ts'
 import { stageError } from './errors.ts'
 import { desktopInvoke, isDesktopApp, isNativeApp } from './desktop.ts'
 import type { FileKind, OfficeFile, SheetDoc, SlidesDoc, WriterDoc } from './types.ts'
@@ -142,7 +141,7 @@ export async function writeBackToSource(file: OfficeFile): Promise<void> {
     return
   }
   try {
-    await desktopInvoke('write_disk_file', { path: file.sourcePath, bytes_base64: bytesToBase64(bytes) })
+    await desktopInvoke('write_disk_file', { path: file.sourcePath, bytes: Array.from(bytes) })
   } catch (err) {
     throw stageError('writeBack', err, '无法写入源文件')
   }

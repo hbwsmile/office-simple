@@ -14,7 +14,6 @@ copyFileSync(sample, copyPath)
 const sha = (path) => createHash('sha256').update(readFileSync(path)).digest('hex')
 const beforeHash = sha(copyPath)
 const word = readFileSync(copyPath)
-const b64 = (buf) => Buffer.from(buf).toString('base64')
 
 const dist = join(root, 'dist')
 const { spawn } = await import('node:child_process')
@@ -42,9 +41,9 @@ try {
   await page.exposeFunction('nodeWriteDisk', (path, bytes) => {
     writeFileSync(path, Buffer.from(bytes))
   })
-  await page.addInitScript(({ docxPath, docxB64 }) => {
+  await page.addInitScript(({ docxPath, docxBytes }) => {
     const files = new Map()
-    const disk = new Map([[docxPath, docxB64]])
+    const disk = new Map([[docxPath, docxBytes]])
     window.test = {
       reopen(path) {
         window.__reopen?.(path)
@@ -66,10 +65,11 @@ try {
           case 'take_opened_files':
             return [docxPath]
           case 'read_disk_file':
-            return { path: args.path, name: 'sample.docx', bytes_base64: disk.get(args.path) }
+            return { path: args.path, name: 'sample.docx', bytes: disk.get(args.path) }
           case 'write_disk_file':
-            disk.set(args.path, args.bytes_base64)
-            await window.nodeWriteDisk(args.path, Uint8Array.from(atob(args.bytes_base64), (c) => c.charCodeAt(0)))
+            if (!Array.isArray(args.bytes)) throw '写盘参数必须是 bytes 数组'
+            disk.set(args.path, args.bytes)
+            await window.nodeWriteDisk(args.path, args.bytes)
             return
           case 'storage_dir':
             return 'C:\\青简'
@@ -86,7 +86,7 @@ try {
       },
     }
     window.__TAURI_INTERNALS__ = inner
-  }, { docxPath: copyPath, docxB64: b64(word) })
+  }, { docxPath: copyPath, docxBytes: [...word] })
 
   await page.goto(url)
   await page.waitForSelector('.paper')
@@ -118,7 +118,7 @@ try {
   assert.notEqual(sha(copyPath), beforeHash, 'source changes only after explicit save')
 
   const page2 = await browser.newPage()
-  await page2.addInitScript(({ docxPath, docxB64 }) => {
+  await page2.addInitScript(({ docxPath, docxBytes }) => {
     window.__TAURI_INTERNALS__ = {
       transformCallback(handler) {
         window.__reopen = (path) => handler({ payload: [path] })
@@ -133,7 +133,7 @@ try {
           case 'take_opened_files':
             return [docxPath]
           case 'read_disk_file':
-            return { path: args.path, name: 'sample.docx', bytes_base64: docxB64 }
+            return { path: args.path, name: 'sample.docx', bytes: docxBytes }
           case 'write_disk_file':
             throw '拒绝写回'
           case 'storage_dir':
@@ -147,7 +147,7 @@ try {
         }
       },
     }
-  }, { docxPath: copyPath, docxB64: b64(word) })
+  }, { docxPath: copyPath, docxBytes: [...word] })
 
   let cacheFailMessage = ''
   page2.on('dialog', async (dialog) => {
