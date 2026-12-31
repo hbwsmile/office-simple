@@ -2,7 +2,7 @@ import { saveFile } from './db.ts'
 import { desktopInvoke, desktopListen, isDesktopApp } from './desktop.ts'
 import { now, uid } from './ids.ts'
 import { importDocx, importPptx, importXlsx } from './io.ts'
-import { createViewerFile, formatFromName, isImageFormat, titleFromName } from './media.ts'
+import { createTextFile, createViewerFile, formatFromName, isImageFormat, isTextFormat, titleFromName } from './media.ts'
 import type { OfficeFile } from './types.ts'
 
 type DiskFile = {
@@ -33,6 +33,13 @@ export async function openDiskPath(path: string): Promise<OfficeFile> {
   }
   if (format === 'pdf' || isImageFormat(format)) {
     return createViewerFile({
+      name: disk.name,
+      bytes: new Uint8Array(disk.bytes),
+      sourcePath: disk.path,
+    })
+  }
+  if (isTextFormat(format)) {
+    return createTextFile({
       name: disk.name,
       bytes: new Uint8Array(disk.bytes),
       sourcePath: disk.path,

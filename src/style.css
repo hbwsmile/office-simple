@@ -37,7 +37,7 @@ button { cursor: pointer; }
 
 .create-row, .open-row { display: grid; gap: 16px; }
 .create-row { grid-template-columns: repeat(3, 1fr); }
-.open-row { grid-template-columns: repeat(2, 1fr); margin-top: 16px; }
+.open-row { grid-template-columns: repeat(3, 1fr); margin-top: 16px; }
 .create-card {
   text-align: left; border: 1px solid var(--line); background: var(--paper-2);
   border-radius: 18px; padding: 22px; box-shadow: var(--shadow);
@@ -49,6 +49,7 @@ button { cursor: pointer; }
 .create-card.slides { border-top: 4px solid var(--gold); }
 .create-card.pdf { border-top: 4px solid #8a3d4a; }
 .create-card.image { border-top: 4px solid #3d6a8a; }
+.create-card.text { border-top: 4px solid #4d635c; }
 
 .recent { margin-top: 36px; }
 .recent-head { display: flex; justify-content: space-between; align-items: baseline; }
@@ -68,6 +69,7 @@ button { cursor: pointer; }
 .kind.slides { background: #8a6a2f; }
 .kind.pdf { background: #8a3d4a; }
 .kind.image { background: #3d6a8a; }
+.kind.text { background: #4d635c; }
 .file-title { font-weight: 600; }
 .file-time, .empty, .save-state, .save-path { color: var(--ink-soft); }
 .save-path { font-size: 12px; max-width: min(56vw, 640px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -163,6 +165,21 @@ button { cursor: pointer; }
 .viewer-stage canvas { background: white; box-shadow: var(--shadow); }
 .image-stage { align-items: center; }
 .image-stage img { background: white; box-shadow: var(--shadow); max-width: none; }
+
+.text-wrap { flex: 1; min-height: 0; padding: 16px; }
+.text-editor, .markdown-preview {
+  width: 100%; height: calc(100vh - 92px); border: 1px solid var(--line); border-radius: 14px;
+  background: white; box-shadow: var(--shadow); padding: 20px 22px;
+}
+.text-editor {
+  resize: none; outline: none; font: 14px/1.55 Consolas, "Sarasa Mono SC", "Microsoft YaHei", monospace;
+  color: var(--ink); tab-size: 2;
+}
+.markdown-preview { overflow: auto; }
+.markdown-preview h1, .markdown-preview h2, .markdown-preview h3 { margin: 0.6em 0 0.3em; }
+.markdown-preview p, .markdown-preview ul { margin: 0.4em 0; }
+.markdown-preview pre { background: #f4efe4; padding: 12px; border-radius: 10px; overflow: auto; }
+.markdown-preview code { font-family: Consolas, "Sarasa Mono SC", monospace; }
 
 @media (max-width: 800px) {
   .create-row, .open-row, .slides-layout { grid-template-columns: 1fr; }

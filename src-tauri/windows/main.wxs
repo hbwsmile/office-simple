@@ -181,6 +181,16 @@
                     <RegistryValue Type="string" Name=".gif" Value="" />
                     <RegistryValue Type="string" Name=".webp" Value="" />
                     <RegistryValue Type="string" Name=".bmp" Value="" />
+                    <RegistryValue Type="string" Name=".md" Value="" />
+                    <RegistryValue Type="string" Name=".txt" Value="" />
+                    <RegistryValue Type="string" Name=".log" Value="" />
+                    <RegistryValue Type="string" Name=".csv" Value="" />
+                    <RegistryValue Type="string" Name=".json" Value="" />
+                    <RegistryValue Type="string" Name=".xml" Value="" />
+                    <RegistryValue Type="string" Name=".yml" Value="" />
+                    <RegistryValue Type="string" Name=".yaml" Value="" />
+                    <RegistryValue Type="string" Name=".ini" Value="" />
+                    <RegistryValue Type="string" Name=".cfg" Value="" />
                 </RegistryKey>
                 <RegistryKey Root="HKMU" Key="Software\Qingjian\Capabilities">
                     <RegistryValue Type="string" Name="ApplicationName" Value="Qingjian" />
@@ -198,6 +208,16 @@
                     <RegistryValue Type="string" Name=".gif" Value="Qingjian.gif" />
                     <RegistryValue Type="string" Name=".webp" Value="Qingjian.webp" />
                     <RegistryValue Type="string" Name=".bmp" Value="Qingjian.bmp" />
+                    <RegistryValue Type="string" Name=".md" Value="Qingjian.md" />
+                    <RegistryValue Type="string" Name=".txt" Value="Qingjian.txt" />
+                    <RegistryValue Type="string" Name=".log" Value="Qingjian.log" />
+                    <RegistryValue Type="string" Name=".csv" Value="Qingjian.csv" />
+                    <RegistryValue Type="string" Name=".json" Value="Qingjian.json" />
+                    <RegistryValue Type="string" Name=".xml" Value="Qingjian.xml" />
+                    <RegistryValue Type="string" Name=".yml" Value="Qingjian.yml" />
+                    <RegistryValue Type="string" Name=".yaml" Value="Qingjian.yaml" />
+                    <RegistryValue Type="string" Name=".ini" Value="Qingjian.ini" />
+                    <RegistryValue Type="string" Name=".cfg" Value="Qingjian.cfg" />
                 </RegistryKey>
                 <RegistryKey Root="HKMU" Key="Software\RegisteredApplications">
                     <RegistryValue Type="string" Name="Qingjian" Value="Software\Qingjian\Capabilities" />
@@ -356,6 +376,157 @@
                 </RegistryKey>
                 <RegistryKey Root="HKMU" Key="Software\Classes\.bmp\OpenWithProgids">
                     <RegistryValue Type="string" Name="Qingjian.bmp" Value="" />
+                </RegistryKey>
+                <!-- Text types: available handler only. Do not replace an existing default. -->
+                <RegistryKey Root="HKMU" Key="Software\Classes\Qingjian.md">
+                    <RegistryValue Type="string" Value="Markdown text" />
+                    <RegistryKey Key="DefaultIcon">
+                        <RegistryValue Type="string" Value="&quot;[!Path]&quot;,0" />
+                    </RegistryKey>
+                    <RegistryKey Key="shell\open">
+                        <RegistryValue Type="string" Value="Open with {{product_name}}" />
+                        <RegistryKey Key="command">
+                            <RegistryValue Type="string" Value="&quot;[!Path]&quot; &quot;%1&quot;" />
+                        </RegistryKey>
+                    </RegistryKey>
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\.md\OpenWithProgids">
+                    <RegistryValue Type="string" Name="Qingjian.md" Value="" />
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\Qingjian.txt">
+                    <RegistryValue Type="string" Value="Plain text" />
+                    <RegistryKey Key="DefaultIcon">
+                        <RegistryValue Type="string" Value="&quot;[!Path]&quot;,0" />
+                    </RegistryKey>
+                    <RegistryKey Key="shell\open">
+                        <RegistryValue Type="string" Value="Open with {{product_name}}" />
+                        <RegistryKey Key="command">
+                            <RegistryValue Type="string" Value="&quot;[!Path]&quot; &quot;%1&quot;" />
+                        </RegistryKey>
+                    </RegistryKey>
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\.txt\OpenWithProgids">
+                    <RegistryValue Type="string" Name="Qingjian.txt" Value="" />
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\Qingjian.log">
+                    <RegistryValue Type="string" Value="Log file" />
+                    <RegistryKey Key="DefaultIcon">
+                        <RegistryValue Type="string" Value="&quot;[!Path]&quot;,0" />
+                    </RegistryKey>
+                    <RegistryKey Key="shell\open">
+                        <RegistryValue Type="string" Value="Open with {{product_name}}" />
+                        <RegistryKey Key="command">
+                            <RegistryValue Type="string" Value="&quot;[!Path]&quot; &quot;%1&quot;" />
+                        </RegistryKey>
+                    </RegistryKey>
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\.log\OpenWithProgids">
+                    <RegistryValue Type="string" Name="Qingjian.log" Value="" />
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\Qingjian.csv">
+                    <RegistryValue Type="string" Value="CSV text" />
+                    <RegistryKey Key="DefaultIcon">
+                        <RegistryValue Type="string" Value="&quot;[!Path]&quot;,0" />
+                    </RegistryKey>
+                    <RegistryKey Key="shell\open">
+                        <RegistryValue Type="string" Value="Open with {{product_name}}" />
+                        <RegistryKey Key="command">
+                            <RegistryValue Type="string" Value="&quot;[!Path]&quot; &quot;%1&quot;" />
+                        </RegistryKey>
+                    </RegistryKey>
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\.csv\OpenWithProgids">
+                    <RegistryValue Type="string" Name="Qingjian.csv" Value="" />
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\Qingjian.json">
+                    <RegistryValue Type="string" Value="JSON text" />
+                    <RegistryKey Key="DefaultIcon">
+                        <RegistryValue Type="string" Value="&quot;[!Path]&quot;,0" />
+                    </RegistryKey>
+                    <RegistryKey Key="shell\open">
+                        <RegistryValue Type="string" Value="Open with {{product_name}}" />
+                        <RegistryKey Key="command">
+                            <RegistryValue Type="string" Value="&quot;[!Path]&quot; &quot;%1&quot;" />
+                        </RegistryKey>
+                    </RegistryKey>
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\.json\OpenWithProgids">
+                    <RegistryValue Type="string" Name="Qingjian.json" Value="" />
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\Qingjian.xml">
+                    <RegistryValue Type="string" Value="XML text" />
+                    <RegistryKey Key="DefaultIcon">
+                        <RegistryValue Type="string" Value="&quot;[!Path]&quot;,0" />
+                    </RegistryKey>
+                    <RegistryKey Key="shell\open">
+                        <RegistryValue Type="string" Value="Open with {{product_name}}" />
+                        <RegistryKey Key="command">
+                            <RegistryValue Type="string" Value="&quot;[!Path]&quot; &quot;%1&quot;" />
+                        </RegistryKey>
+                    </RegistryKey>
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\.xml\OpenWithProgids">
+                    <RegistryValue Type="string" Name="Qingjian.xml" Value="" />
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\Qingjian.yml">
+                    <RegistryValue Type="string" Value="YAML text" />
+                    <RegistryKey Key="DefaultIcon">
+                        <RegistryValue Type="string" Value="&quot;[!Path]&quot;,0" />
+                    </RegistryKey>
+                    <RegistryKey Key="shell\open">
+                        <RegistryValue Type="string" Value="Open with {{product_name}}" />
+                        <RegistryKey Key="command">
+                            <RegistryValue Type="string" Value="&quot;[!Path]&quot; &quot;%1&quot;" />
+                        </RegistryKey>
+                    </RegistryKey>
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\.yml\OpenWithProgids">
+                    <RegistryValue Type="string" Name="Qingjian.yml" Value="" />
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\Qingjian.yaml">
+                    <RegistryValue Type="string" Value="YAML text" />
+                    <RegistryKey Key="DefaultIcon">
+                        <RegistryValue Type="string" Value="&quot;[!Path]&quot;,0" />
+                    </RegistryKey>
+                    <RegistryKey Key="shell\open">
+                        <RegistryValue Type="string" Value="Open with {{product_name}}" />
+                        <RegistryKey Key="command">
+                            <RegistryValue Type="string" Value="&quot;[!Path]&quot; &quot;%1&quot;" />
+                        </RegistryKey>
+                    </RegistryKey>
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\.yaml\OpenWithProgids">
+                    <RegistryValue Type="string" Name="Qingjian.yaml" Value="" />
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\Qingjian.ini">
+                    <RegistryValue Type="string" Value="INI config" />
+                    <RegistryKey Key="DefaultIcon">
+                        <RegistryValue Type="string" Value="&quot;[!Path]&quot;,0" />
+                    </RegistryKey>
+                    <RegistryKey Key="shell\open">
+                        <RegistryValue Type="string" Value="Open with {{product_name}}" />
+                        <RegistryKey Key="command">
+                            <RegistryValue Type="string" Value="&quot;[!Path]&quot; &quot;%1&quot;" />
+                        </RegistryKey>
+                    </RegistryKey>
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\.ini\OpenWithProgids">
+                    <RegistryValue Type="string" Name="Qingjian.ini" Value="" />
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\Qingjian.cfg">
+                    <RegistryValue Type="string" Value="Config file" />
+                    <RegistryKey Key="DefaultIcon">
+                        <RegistryValue Type="string" Value="&quot;[!Path]&quot;,0" />
+                    </RegistryKey>
+                    <RegistryKey Key="shell\open">
+                        <RegistryValue Type="string" Value="Open with {{product_name}}" />
+                        <RegistryKey Key="command">
+                            <RegistryValue Type="string" Value="&quot;[!Path]&quot; &quot;%1&quot;" />
+                        </RegistryKey>
+                    </RegistryKey>
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\.cfg\OpenWithProgids">
+                    <RegistryValue Type="string" Name="Qingjian.cfg" Value="" />
                 </RegistryKey>
             </Component>
             <Component Id="Path" Guid="{{path_component_guid}}" Win64="$(var.Win64)">

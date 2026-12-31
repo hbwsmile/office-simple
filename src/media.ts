@@ -1,11 +1,15 @@
 import { saveFile } from './db.ts'
 import { now, uid } from './ids.ts'
+import { decodeTextBytes, isTextFormat } from './text-codec.ts'
 import {
   IMAGE_FORMATS,
+  TEXT_FORMATS,
   type ImageFormat,
   type OfficeFile,
   type SourceFormat,
 } from './types.ts'
+
+export { isTextFormat }
 
 const IMAGE_MIME: Record<ImageFormat, string> = {
   png: 'image/png',
@@ -23,6 +27,11 @@ export function isImageFormat(format: string): format is ImageFormat {
 export function mimeOf(format: SourceFormat): string {
   if (format === 'pdf') return 'application/pdf'
   if (isImageFormat(format)) return IMAGE_MIME[format]
+  if (format === 'json') return 'application/json'
+  if (format === 'xml') return 'application/xml'
+  if (format === 'csv') return 'text/csv'
+  if (format === 'md') return 'text/markdown'
+  if (isTextFormat(format)) return 'text/plain'
   return 'application/octet-stream'
 }
 
@@ -36,11 +45,14 @@ export function formatFromName(name: string): SourceFormat | null {
   for (const ext of IMAGE_FORMATS) {
     if (lower.endsWith(`.${ext}`)) return ext
   }
+  for (const ext of TEXT_FORMATS) {
+    if (lower.endsWith(`.${ext}`)) return ext
+  }
   return null
 }
 
 export function titleFromName(name: string): string {
-  return name.replace(/\.(docx|xlsx|pptx|pdf|png|jpe?g|gif|webp|bmp|qj|json)$/i, '').replace(/\.qj$/i, '') || name
+  return name.replace(/\.(docx|xlsx|pptx|pdf|png|jpe?g|gif|webp|bmp|md|txt|log|csv|json|xml|ya?ml|ini|cfg|qj)$/i, '') || name
 }
 
 export function bytesToDataUrl(bytes: Uint8Array, mime: string): string {
@@ -93,4 +105,32 @@ export async function createViewerFile(options: {
 export async function createViewerFromBrowserFile(picked: File): Promise<OfficeFile> {
   const bytes = new Uint8Array(await picked.arrayBuffer())
   return createViewerFile({ name: picked.name, bytes })
+}
+
+export async function createTextFile(options: {
+  name: string
+  bytes: Uint8Array
+  sourcePath?: string
+}): Promise<OfficeFile> {
+  const format = formatFromName(options.name)
+  if (!format || !isTextFormat(format)) throw new Error('不支持打开这种文件')
+  const decoded = decodeTextBytes(options.bytes)
+  const stamp = now()
+  const file: OfficeFile = {
+    id: uid('text'),
+    kind: 'text',
+    title: titleFromName(options.name),
+    createdAt: stamp,
+    updatedAt: stamp,
+    sourcePath: options.sourcePath,
+    sourceFormat: format,
+    textDoc: decoded,
+  }
+  await saveFile(file)
+  return file
+}
+
+export async function createTextFromBrowserFile(picked: File): Promise<OfficeFile> {
+  const bytes = new Uint8Array(await picked.arrayBuffer())
+  return createTextFile({ name: picked.name, bytes })
 }

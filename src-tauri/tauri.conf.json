@@ -112,6 +112,76 @@
         "description": "BMP 图片",
         "mimeType": "image/bmp",
         "role": "Viewer"
+      },
+      {
+        "ext": ["md"],
+        "name": "Qingjian.md",
+        "description": "Markdown 文本",
+        "mimeType": "text/markdown",
+        "role": "Editor"
+      },
+      {
+        "ext": ["txt"],
+        "name": "Qingjian.txt",
+        "description": "纯文本",
+        "mimeType": "text/plain",
+        "role": "Editor"
+      },
+      {
+        "ext": ["log"],
+        "name": "Qingjian.log",
+        "description": "日志文件",
+        "mimeType": "text/plain",
+        "role": "Editor"
+      },
+      {
+        "ext": ["csv"],
+        "name": "Qingjian.csv",
+        "description": "CSV 文本",
+        "mimeType": "text/csv",
+        "role": "Editor"
+      },
+      {
+        "ext": ["json"],
+        "name": "Qingjian.json",
+        "description": "JSON 文本",
+        "mimeType": "application/json",
+        "role": "Editor"
+      },
+      {
+        "ext": ["xml"],
+        "name": "Qingjian.xml",
+        "description": "XML 文本",
+        "mimeType": "application/xml",
+        "role": "Editor"
+      },
+      {
+        "ext": ["yml"],
+        "name": "Qingjian.yml",
+        "description": "YAML 文本",
+        "mimeType": "text/yaml",
+        "role": "Editor"
+      },
+      {
+        "ext": ["yaml"],
+        "name": "Qingjian.yaml",
+        "description": "YAML 文本",
+        "mimeType": "text/yaml",
+        "role": "Editor"
+      },
+      {
+        "ext": ["ini"],
+        "name": "Qingjian.ini",
+        "description": "INI 配置",
+        "mimeType": "text/plain",
+        "role": "Editor"
+      },
+      {
+        "ext": ["cfg"],
+        "name": "Qingjian.cfg",
+        "description": "配置文件",
+        "mimeType": "text/plain",
+        "role": "Editor"
       }
     ],
     "windows": {

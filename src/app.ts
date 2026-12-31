@@ -5,6 +5,7 @@ import { bindOpenedFiles } from './open-disk.ts'
 import { renderPdf } from './pdf-viewer.ts'
 import { renderSheet } from './sheet.ts'
 import { renderSlides } from './slides.ts'
+import { renderText } from './text-editor.ts'
 import type { OfficeFile } from './types.ts'
 import { renderWriter } from './writer.ts'
 
@@ -40,6 +41,7 @@ export function startApp(root: HTMLElement): void {
     else if (file.kind === 'sheet') cleanup = renderSheet(root, host)
     else if (file.kind === 'slides') cleanup = renderSlides(root, host)
     else if (file.kind === 'pdf') cleanup = renderPdf(root, host)
+    else if (file.kind === 'text') cleanup = renderText(root, host)
     else cleanup = renderImage(root, host)
   }
 

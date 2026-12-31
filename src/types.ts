@@ -1,4 +1,4 @@
-export type FileKind = 'writer' | 'sheet' | 'slides' | 'pdf' | 'image'
+export type FileKind = 'writer' | 'sheet' | 'slides' | 'pdf' | 'image' | 'text'
 
 export type WriterDoc = {
   html: string
@@ -54,6 +54,13 @@ export type ViewerDoc = {
   mime: string
 }
 
+export type TextEncoding = 'utf-8' | 'utf-8-bom' | 'gb18030'
+
+export type TextDoc = {
+  text: string
+  encoding: TextEncoding
+}
+
 export type SourceFormat =
   | 'qj'
   | 'docx'
@@ -66,6 +73,16 @@ export type SourceFormat =
   | 'gif'
   | 'webp'
   | 'bmp'
+  | 'md'
+  | 'txt'
+  | 'log'
+  | 'csv'
+  | 'json'
+  | 'xml'
+  | 'yml'
+  | 'yaml'
+  | 'ini'
+  | 'cfg'
 
 export type OfficeFile = {
   id: string
@@ -77,6 +94,7 @@ export type OfficeFile = {
   sheet?: SheetDoc
   slides?: SlidesDoc
   viewer?: ViewerDoc
+  textDoc?: TextDoc
   sourcePath?: string
   sourceFormat?: SourceFormat
 }
@@ -87,8 +105,13 @@ export const KIND_LABEL: Record<FileKind, string> = {
   slides: '演示',
   pdf: 'PDF',
   image: '图片',
+  text: '文本',
 }
 
 export const IMAGE_FORMATS = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp'] as const
 
 export type ImageFormat = (typeof IMAGE_FORMATS)[number]
+
+export const TEXT_FORMATS = ['md', 'txt', 'log', 'csv', 'json', 'xml', 'yml', 'yaml', 'ini', 'cfg'] as const
+
+export type TextFormat = (typeof TEXT_FORMATS)[number]

@@ -1,12 +1,14 @@
 import { createFile, deleteFile, desktopStorageDir, listFiles } from './db.ts'
 import { isDesktopApp } from './desktop.ts'
 import { formatTime, pickFile } from './ids.ts'
-import { createViewerFromBrowserFile } from './media.ts'
-import { KIND_LABEL, type FileKind, type OfficeFile } from './types.ts'
+import { createTextFromBrowserFile, createViewerFromBrowserFile } from './media.ts'
+import { KIND_LABEL, TEXT_FORMATS, type FileKind, type OfficeFile } from './types.ts'
 
 type HomeHost = {
   onOpen: (file: OfficeFile) => void
 }
+
+const TEXT_ACCEPT = TEXT_FORMATS.map((ext) => `.${ext}`).join(',') + ',text/plain,text/markdown,application/json,application/xml,text/csv'
 
 export async function renderHome(root: HTMLElement, host: HomeHost): Promise<void> {
   const files = await listFiles()
@@ -19,7 +21,7 @@ export async function renderHome(root: HTMLElement, host: HomeHost): Promise<voi
           <span class="brand-mark">简</span>
           <div>
             <h1>青简</h1>
-            <p>${desktop ? '写文档、做表格、编演示，也可查看 PDF 和常见图片。文件保存在这台电脑上，关闭后再打开仍在。也可双击 .docx、.xlsx、.pptx、.pdf、图片或 .qj 文件打开。' : '写文档、做表格、编演示，也可查看 PDF 和常见图片。文件保存在这台浏览器里，刷新后仍在。'}</p>
+            <p>${desktop ? '写文档、做表格、编演示，也可查看 PDF 和图片，并编辑文本文件。文件保存在这台电脑上，关闭后再打开仍在。也可双击 .docx、.xlsx、.pptx、.pdf、图片、文本或 .qj 文件打开。' : '写文档、做表格、编演示，也可查看 PDF 和图片，并编辑文本文件。文件保存在这台浏览器里，刷新后仍在。'}</p>
             ${storage ? `<p class="storage-path">本机目录：${storage}</p>` : ''}
           </div>
         </div>
@@ -47,6 +49,10 @@ export async function renderHome(root: HTMLElement, host: HomeHost): Promise<voi
           <strong>打开图片</strong>
           <span>PNG、JPG、GIF、WebP、BMP</span>
         </button>
+        <button class="create-card text" data-open="text">
+          <strong>打开文本</strong>
+          <span>MD、TXT、LOG、CSV、JSON 等</span>
+        </button>
       </section>
       <section class="recent">
         <div class="recent-head">
@@ -60,7 +66,7 @@ export async function renderHome(root: HTMLElement, host: HomeHost): Promise<voi
 
   const list = root.querySelector<HTMLElement>('[data-list]')!
   if (!files.length) {
-    list.innerHTML = '<p class="empty">还没有文件。从上方新建一份，或打开 PDF / 图片，也可稍后从编辑器导入 Office 文件。</p>'
+    list.innerHTML = '<p class="empty">还没有文件。从上方新建一份，或打开 PDF、图片或文本，也可稍后从编辑器导入 Office 文件。</p>'
   } else {
     for (const file of files) {
       const row = document.createElement('article')
@@ -94,14 +100,16 @@ export async function renderHome(root: HTMLElement, host: HomeHost): Promise<voi
 
   root.querySelector('.open-row')!.addEventListener('click', async (ev) => {
     const kind = (ev.target as HTMLElement).closest('button')?.getAttribute('data-open')
-    if (kind !== 'pdf' && kind !== 'image') return
+    if (kind !== 'pdf' && kind !== 'image' && kind !== 'text') return
     const accept = kind === 'pdf'
       ? '.pdf,application/pdf'
-      : '.png,.jpg,.jpeg,.gif,.webp,.bmp,image/png,image/jpeg,image/gif,image/webp,image/bmp'
+      : kind === 'image'
+        ? '.png,.jpg,.jpeg,.gif,.webp,.bmp,image/png,image/jpeg,image/gif,image/webp,image/bmp'
+        : TEXT_ACCEPT
     const picked = await pickFile(accept)
     if (!picked) return
     try {
-      host.onOpen(await createViewerFromBrowserFile(picked))
+      host.onOpen(kind === 'text' ? await createTextFromBrowserFile(picked) : await createViewerFromBrowserFile(picked))
     } catch (err) {
       alert(err instanceof Error ? err.message : '无法打开文件')
     }

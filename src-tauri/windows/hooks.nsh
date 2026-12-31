@@ -1,5 +1,5 @@
 ; Register Qingjian as an available handler without silently replacing
-; an existing default app for Office, PDF, or image formats. Users can still
+; an existing default app for Office, PDF, image, or text formats. Users can still
 ; pick Qingjian in Open with / Default apps, and uninstall restores previous defaults.
 
 !ifndef SHELL_CONTEXT
@@ -46,6 +46,16 @@
   !insertmacro QJ_KEEP_EXISTING_DEFAULT "gif" "Qingjian.gif"
   !insertmacro QJ_KEEP_EXISTING_DEFAULT "webp" "Qingjian.webp"
   !insertmacro QJ_KEEP_EXISTING_DEFAULT "bmp" "Qingjian.bmp"
+  !insertmacro QJ_KEEP_EXISTING_DEFAULT "md" "Qingjian.md"
+  !insertmacro QJ_KEEP_EXISTING_DEFAULT "txt" "Qingjian.txt"
+  !insertmacro QJ_KEEP_EXISTING_DEFAULT "log" "Qingjian.log"
+  !insertmacro QJ_KEEP_EXISTING_DEFAULT "csv" "Qingjian.csv"
+  !insertmacro QJ_KEEP_EXISTING_DEFAULT "json" "Qingjian.json"
+  !insertmacro QJ_KEEP_EXISTING_DEFAULT "xml" "Qingjian.xml"
+  !insertmacro QJ_KEEP_EXISTING_DEFAULT "yml" "Qingjian.yml"
+  !insertmacro QJ_KEEP_EXISTING_DEFAULT "yaml" "Qingjian.yaml"
+  !insertmacro QJ_KEEP_EXISTING_DEFAULT "ini" "Qingjian.ini"
+  !insertmacro QJ_KEEP_EXISTING_DEFAULT "cfg" "Qingjian.cfg"
 
   !insertmacro QJ_REGISTER_OPENWITH "docx" "Qingjian.docx"
   !insertmacro QJ_REGISTER_OPENWITH "xlsx" "Qingjian.xlsx"
@@ -58,6 +68,16 @@
   !insertmacro QJ_REGISTER_OPENWITH "gif" "Qingjian.gif"
   !insertmacro QJ_REGISTER_OPENWITH "webp" "Qingjian.webp"
   !insertmacro QJ_REGISTER_OPENWITH "bmp" "Qingjian.bmp"
+  !insertmacro QJ_REGISTER_OPENWITH "md" "Qingjian.md"
+  !insertmacro QJ_REGISTER_OPENWITH "txt" "Qingjian.txt"
+  !insertmacro QJ_REGISTER_OPENWITH "log" "Qingjian.log"
+  !insertmacro QJ_REGISTER_OPENWITH "csv" "Qingjian.csv"
+  !insertmacro QJ_REGISTER_OPENWITH "json" "Qingjian.json"
+  !insertmacro QJ_REGISTER_OPENWITH "xml" "Qingjian.xml"
+  !insertmacro QJ_REGISTER_OPENWITH "yml" "Qingjian.yml"
+  !insertmacro QJ_REGISTER_OPENWITH "yaml" "Qingjian.yaml"
+  !insertmacro QJ_REGISTER_OPENWITH "ini" "Qingjian.ini"
+  !insertmacro QJ_REGISTER_OPENWITH "cfg" "Qingjian.cfg"
 
   WriteRegStr ${SHELL_CONTEXT} "Software\Classes\Applications\${MAINBINARYNAME}.exe\shell\open\command" "" '"$INSTDIR\${MAINBINARYNAME}.exe" "%1"'
   !insertmacro QJ_REGISTER_SUPPORTED "docx"
@@ -71,6 +91,16 @@
   !insertmacro QJ_REGISTER_SUPPORTED "gif"
   !insertmacro QJ_REGISTER_SUPPORTED "webp"
   !insertmacro QJ_REGISTER_SUPPORTED "bmp"
+  !insertmacro QJ_REGISTER_SUPPORTED "md"
+  !insertmacro QJ_REGISTER_SUPPORTED "txt"
+  !insertmacro QJ_REGISTER_SUPPORTED "log"
+  !insertmacro QJ_REGISTER_SUPPORTED "csv"
+  !insertmacro QJ_REGISTER_SUPPORTED "json"
+  !insertmacro QJ_REGISTER_SUPPORTED "xml"
+  !insertmacro QJ_REGISTER_SUPPORTED "yml"
+  !insertmacro QJ_REGISTER_SUPPORTED "yaml"
+  !insertmacro QJ_REGISTER_SUPPORTED "ini"
+  !insertmacro QJ_REGISTER_SUPPORTED "cfg"
 
   WriteRegStr ${SHELL_CONTEXT} "Software\Qingjian\Capabilities" "ApplicationName" "Qingjian"
   WriteRegStr ${SHELL_CONTEXT} "Software\Qingjian\Capabilities" "ApplicationDescription" "Qingjian office suite"
@@ -85,6 +115,16 @@
   !insertmacro QJ_REGISTER_CAPABILITY "gif" "Qingjian.gif"
   !insertmacro QJ_REGISTER_CAPABILITY "webp" "Qingjian.webp"
   !insertmacro QJ_REGISTER_CAPABILITY "bmp" "Qingjian.bmp"
+  !insertmacro QJ_REGISTER_CAPABILITY "md" "Qingjian.md"
+  !insertmacro QJ_REGISTER_CAPABILITY "txt" "Qingjian.txt"
+  !insertmacro QJ_REGISTER_CAPABILITY "log" "Qingjian.log"
+  !insertmacro QJ_REGISTER_CAPABILITY "csv" "Qingjian.csv"
+  !insertmacro QJ_REGISTER_CAPABILITY "json" "Qingjian.json"
+  !insertmacro QJ_REGISTER_CAPABILITY "xml" "Qingjian.xml"
+  !insertmacro QJ_REGISTER_CAPABILITY "yml" "Qingjian.yml"
+  !insertmacro QJ_REGISTER_CAPABILITY "yaml" "Qingjian.yaml"
+  !insertmacro QJ_REGISTER_CAPABILITY "ini" "Qingjian.ini"
+  !insertmacro QJ_REGISTER_CAPABILITY "cfg" "Qingjian.cfg"
   WriteRegStr ${SHELL_CONTEXT} "Software\RegisteredApplications" "Qingjian" "Software\Qingjian\Capabilities"
 
   !insertmacro UPDATEFILEASSOC
@@ -102,6 +142,16 @@
   !insertmacro QJ_UNREGISTER_OPENWITH "gif" "Qingjian.gif"
   !insertmacro QJ_UNREGISTER_OPENWITH "webp" "Qingjian.webp"
   !insertmacro QJ_UNREGISTER_OPENWITH "bmp" "Qingjian.bmp"
+  !insertmacro QJ_UNREGISTER_OPENWITH "md" "Qingjian.md"
+  !insertmacro QJ_UNREGISTER_OPENWITH "txt" "Qingjian.txt"
+  !insertmacro QJ_UNREGISTER_OPENWITH "log" "Qingjian.log"
+  !insertmacro QJ_UNREGISTER_OPENWITH "csv" "Qingjian.csv"
+  !insertmacro QJ_UNREGISTER_OPENWITH "json" "Qingjian.json"
+  !insertmacro QJ_UNREGISTER_OPENWITH "xml" "Qingjian.xml"
+  !insertmacro QJ_UNREGISTER_OPENWITH "yml" "Qingjian.yml"
+  !insertmacro QJ_UNREGISTER_OPENWITH "yaml" "Qingjian.yaml"
+  !insertmacro QJ_UNREGISTER_OPENWITH "ini" "Qingjian.ini"
+  !insertmacro QJ_UNREGISTER_OPENWITH "cfg" "Qingjian.cfg"
   DeleteRegKey ${SHELL_CONTEXT} "Software\Classes\Applications\${MAINBINARYNAME}.exe"
   DeleteRegKey ${SHELL_CONTEXT} "Software\Qingjian\Capabilities"
   DeleteRegValue ${SHELL_CONTEXT} "Software\RegisteredApplications" "Qingjian"

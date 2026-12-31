@@ -2,6 +2,7 @@ import { desktopInvoke, isDesktopApp } from './desktop.ts'
 import type { FileKind, OfficeFile, SheetDoc, SlidesDoc, WriterDoc } from './types.ts'
 import { now, uid } from './ids.ts'
 import { exportDocx, exportPptx, exportXlsx } from './io.ts'
+import { encodeTextBytes, isTextFormat } from './text-codec.ts'
 
 const DB_NAME = 'qingjian-office'
 const STORE = 'files'
@@ -120,6 +121,8 @@ async function writeBackSource(file: OfficeFile): Promise<void> {
     bytes = new Uint8Array(await (await exportXlsx(file.sheet)).arrayBuffer())
   } else if (file.sourceFormat === 'pptx' && file.slides) {
     bytes = new Uint8Array(await (await exportPptx(file.slides, file.title)).arrayBuffer())
+  } else if (isTextFormat(file.sourceFormat) && file.textDoc) {
+    bytes = encodeTextBytes(file.textDoc.text, file.textDoc.encoding)
   } else {
     return
   }
@@ -172,6 +175,7 @@ export function defaultTitle(kind: FileKind): string {
   if (kind === 'sheet') return '未命名表格'
   if (kind === 'slides') return '未命名演示'
   if (kind === 'pdf') return '未命名 PDF'
+  if (kind === 'text') return '未命名文本'
   return '未命名图片'
 }
 
