@@ -78,7 +78,7 @@ fn allowed_open_path(path: &Path) -> bool {
       .and_then(|ext| ext.to_str())
       .map(|ext| ext.to_ascii_lowercase())
       .as_deref(),
-    Some("docx" | "xlsx" | "pptx" | "qj")
+    Some("docx" | "xlsx" | "pptx" | "qj" | "pdf" | "png" | "jpg" | "jpeg" | "gif" | "webp" | "bmp")
   )
 }
 

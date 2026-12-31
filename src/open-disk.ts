@@ -2,7 +2,8 @@ import { saveFile } from './db.ts'
 import { desktopInvoke, desktopListen, isDesktopApp } from './desktop.ts'
 import { now, uid } from './ids.ts'
 import { importDocx, importPptx, importXlsx } from './io.ts'
-import type { OfficeFile, SourceFormat } from './types.ts'
+import { createViewerFile, formatFromName, isImageFormat, titleFromName } from './media.ts'
+import type { OfficeFile } from './types.ts'
 
 type DiskFile = {
   path: string
@@ -14,22 +15,9 @@ function bytesOf(disk: DiskFile): ArrayBuffer {
   return new Uint8Array(disk.bytes).buffer
 }
 
-function titleOf(name: string): string {
-  return name.replace(/\.(docx|xlsx|pptx|qj|json)$/i, '').replace(/\.qj$/i, '') || name
-}
-
-function formatOf(name: string): SourceFormat | null {
-  const lower = name.toLowerCase()
-  if (lower.endsWith('.qj') || lower.endsWith('.qj.json')) return 'qj'
-  if (lower.endsWith('.docx')) return 'docx'
-  if (lower.endsWith('.xlsx')) return 'xlsx'
-  if (lower.endsWith('.pptx')) return 'pptx'
-  return null
-}
-
 export async function openDiskPath(path: string): Promise<OfficeFile> {
   const disk = await desktopInvoke<DiskFile>('read_disk_file', { path })
-  const format = formatOf(disk.name)
+  const format = formatFromName(disk.name)
   if (!format) throw new Error('不支持打开这种文件')
   const stamp = now()
   if (format === 'qj') {
@@ -43,11 +31,18 @@ export async function openDiskPath(path: string): Promise<OfficeFile> {
     await saveFile(file)
     return file
   }
+  if (format === 'pdf' || isImageFormat(format)) {
+    return createViewerFile({
+      name: disk.name,
+      bytes: new Uint8Array(disk.bytes),
+      sourcePath: disk.path,
+    })
+  }
   const kind = format === 'docx' ? 'writer' : format === 'xlsx' ? 'sheet' : 'slides'
   const file: OfficeFile = {
     id: uid(kind),
     kind,
-    title: titleOf(disk.name),
+    title: titleFromName(disk.name),
     createdAt: stamp,
     updatedAt: stamp,
     sourcePath: disk.path,

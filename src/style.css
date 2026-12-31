@@ -35,7 +35,9 @@ button { cursor: pointer; }
 .home-hero p { margin: 6px 0 0; color: var(--ink-soft); }
 .storage-path { font-size: 12px; word-break: break-all; }
 
-.create-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.create-row, .open-row { display: grid; gap: 16px; }
+.create-row { grid-template-columns: repeat(3, 1fr); }
+.open-row { grid-template-columns: repeat(2, 1fr); margin-top: 16px; }
 .create-card {
   text-align: left; border: 1px solid var(--line); background: var(--paper-2);
   border-radius: 18px; padding: 22px; box-shadow: var(--shadow);
@@ -45,6 +47,8 @@ button { cursor: pointer; }
 .create-card.writer { border-top: 4px solid var(--cinnabar); }
 .create-card.sheet { border-top: 4px solid var(--pine); }
 .create-card.slides { border-top: 4px solid var(--gold); }
+.create-card.pdf { border-top: 4px solid #8a3d4a; }
+.create-card.image { border-top: 4px solid #3d6a8a; }
 
 .recent { margin-top: 36px; }
 .recent-head { display: flex; justify-content: space-between; align-items: baseline; }
@@ -62,6 +66,8 @@ button { cursor: pointer; }
 .kind.writer { background: var(--cinnabar); }
 .kind.sheet { background: var(--pine); }
 .kind.slides { background: #8a6a2f; }
+.kind.pdf { background: #8a3d4a; }
+.kind.image { background: #3d6a8a; }
 .file-title { font-weight: 600; }
 .file-time, .empty, .save-state, .save-path { color: var(--ink-soft); }
 .save-path { font-size: 12px; max-width: min(56vw, 640px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -147,8 +153,19 @@ button { cursor: pointer; }
 .present-stage { width: min(96vw, calc(96vh * 16 / 9)); }
 .present-hint { position: absolute; bottom: 16px; color: #ddd; }
 
+.viewer-title { font-size: 18px; }
+.viewer-note { color: var(--ink-soft); font-size: 13px; }
+.page-label { min-width: 96px; text-align: center; color: var(--ink-soft); }
+.viewer-stage {
+  flex: 1; overflow: auto; padding: 24px 16px 40px;
+  display: flex; justify-content: center; align-items: flex-start;
+}
+.viewer-stage canvas { background: white; box-shadow: var(--shadow); }
+.image-stage { align-items: center; }
+.image-stage img { background: white; box-shadow: var(--shadow); max-width: none; }
+
 @media (max-width: 800px) {
-  .create-row, .slides-layout { grid-template-columns: 1fr; }
+  .create-row, .open-row, .slides-layout { grid-template-columns: 1fr; }
   .paper { padding: 28px 20px; }
   .file-open { grid-template-columns: 56px 1fr; }
   .file-time { display: none; }

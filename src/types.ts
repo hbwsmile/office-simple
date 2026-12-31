@@ -1,4 +1,4 @@
-export type FileKind = 'writer' | 'sheet' | 'slides'
+export type FileKind = 'writer' | 'sheet' | 'slides' | 'pdf' | 'image'
 
 export type WriterDoc = {
   html: string
@@ -49,7 +49,23 @@ export type SlidesDoc = {
   slides: Slide[]
 }
 
-export type SourceFormat = 'qj' | 'docx' | 'xlsx' | 'pptx'
+export type ViewerDoc = {
+  dataUrl: string
+  mime: string
+}
+
+export type SourceFormat =
+  | 'qj'
+  | 'docx'
+  | 'xlsx'
+  | 'pptx'
+  | 'pdf'
+  | 'png'
+  | 'jpg'
+  | 'jpeg'
+  | 'gif'
+  | 'webp'
+  | 'bmp'
 
 export type OfficeFile = {
   id: string
@@ -60,6 +76,7 @@ export type OfficeFile = {
   writer?: WriterDoc
   sheet?: SheetDoc
   slides?: SlidesDoc
+  viewer?: ViewerDoc
   sourcePath?: string
   sourceFormat?: SourceFormat
 }
@@ -68,4 +85,10 @@ export const KIND_LABEL: Record<FileKind, string> = {
   writer: '文档',
   sheet: '表格',
   slides: '演示',
+  pdf: 'PDF',
+  image: '图片',
 }
+
+export const IMAGE_FORMATS = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp'] as const
+
+export type ImageFormat = (typeof IMAGE_FORMATS)[number]

@@ -63,6 +63,55 @@
         "description": "青简文件",
         "mimeType": "application/json",
         "role": "Editor"
+      },
+      {
+        "ext": ["pdf"],
+        "name": "Qingjian.pdf",
+        "description": "PDF 文档",
+        "mimeType": "application/pdf",
+        "role": "Viewer"
+      },
+      {
+        "ext": ["png"],
+        "name": "Qingjian.png",
+        "description": "PNG 图片",
+        "mimeType": "image/png",
+        "role": "Viewer"
+      },
+      {
+        "ext": ["jpg"],
+        "name": "Qingjian.jpg",
+        "description": "JPEG 图片",
+        "mimeType": "image/jpeg",
+        "role": "Viewer"
+      },
+      {
+        "ext": ["jpeg"],
+        "name": "Qingjian.jpeg",
+        "description": "JPEG 图片",
+        "mimeType": "image/jpeg",
+        "role": "Viewer"
+      },
+      {
+        "ext": ["gif"],
+        "name": "Qingjian.gif",
+        "description": "GIF 图片",
+        "mimeType": "image/gif",
+        "role": "Viewer"
+      },
+      {
+        "ext": ["webp"],
+        "name": "Qingjian.webp",
+        "description": "WebP 图片",
+        "mimeType": "image/webp",
+        "role": "Viewer"
+      },
+      {
+        "ext": ["bmp"],
+        "name": "Qingjian.bmp",
+        "description": "BMP 图片",
+        "mimeType": "image/bmp",
+        "role": "Viewer"
       }
     ],
     "windows": {

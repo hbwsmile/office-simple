@@ -174,6 +174,13 @@
                     <RegistryValue Type="string" Name=".xlsx" Value="" />
                     <RegistryValue Type="string" Name=".pptx" Value="" />
                     <RegistryValue Type="string" Name=".qj" Value="" />
+                    <RegistryValue Type="string" Name=".pdf" Value="" />
+                    <RegistryValue Type="string" Name=".png" Value="" />
+                    <RegistryValue Type="string" Name=".jpg" Value="" />
+                    <RegistryValue Type="string" Name=".jpeg" Value="" />
+                    <RegistryValue Type="string" Name=".gif" Value="" />
+                    <RegistryValue Type="string" Name=".webp" Value="" />
+                    <RegistryValue Type="string" Name=".bmp" Value="" />
                 </RegistryKey>
                 <RegistryKey Root="HKMU" Key="Software\Qingjian\Capabilities">
                     <RegistryValue Type="string" Name="ApplicationName" Value="Qingjian" />
@@ -184,6 +191,13 @@
                     <RegistryValue Type="string" Name=".xlsx" Value="Qingjian.xlsx" />
                     <RegistryValue Type="string" Name=".pptx" Value="Qingjian.pptx" />
                     <RegistryValue Type="string" Name=".qj" Value="Qingjian.qj" />
+                    <RegistryValue Type="string" Name=".pdf" Value="Qingjian.pdf" />
+                    <RegistryValue Type="string" Name=".png" Value="Qingjian.png" />
+                    <RegistryValue Type="string" Name=".jpg" Value="Qingjian.jpg" />
+                    <RegistryValue Type="string" Name=".jpeg" Value="Qingjian.jpeg" />
+                    <RegistryValue Type="string" Name=".gif" Value="Qingjian.gif" />
+                    <RegistryValue Type="string" Name=".webp" Value="Qingjian.webp" />
+                    <RegistryValue Type="string" Name=".bmp" Value="Qingjian.bmp" />
                 </RegistryKey>
                 <RegistryKey Root="HKMU" Key="Software\RegisteredApplications">
                     <RegistryValue Type="string" Name="Qingjian" Value="Software\Qingjian\Capabilities" />
@@ -236,6 +250,112 @@
                 </RegistryKey>
                 <RegistryKey Root="HKMU" Key="Software\Classes\.qj\OpenWithProgids">
                     <RegistryValue Type="string" Name="Qingjian.qj" Value="" />
+                </RegistryKey>
+                <!-- PDF and image types: available handler only. Do not replace an existing default. -->
+                <RegistryKey Root="HKMU" Key="Software\Classes\Qingjian.pdf">
+                    <RegistryValue Type="string" Value="PDF document" />
+                    <RegistryKey Key="DefaultIcon">
+                        <RegistryValue Type="string" Value="&quot;[!Path]&quot;,0" />
+                    </RegistryKey>
+                    <RegistryKey Key="shell\open">
+                        <RegistryValue Type="string" Value="Open with {{product_name}}" />
+                        <RegistryKey Key="command">
+                            <RegistryValue Type="string" Value="&quot;[!Path]&quot; &quot;%1&quot;" />
+                        </RegistryKey>
+                    </RegistryKey>
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\.pdf\OpenWithProgids">
+                    <RegistryValue Type="string" Name="Qingjian.pdf" Value="" />
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\Qingjian.png">
+                    <RegistryValue Type="string" Value="PNG image" />
+                    <RegistryKey Key="DefaultIcon">
+                        <RegistryValue Type="string" Value="&quot;[!Path]&quot;,0" />
+                    </RegistryKey>
+                    <RegistryKey Key="shell\open">
+                        <RegistryValue Type="string" Value="Open with {{product_name}}" />
+                        <RegistryKey Key="command">
+                            <RegistryValue Type="string" Value="&quot;[!Path]&quot; &quot;%1&quot;" />
+                        </RegistryKey>
+                    </RegistryKey>
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\.png\OpenWithProgids">
+                    <RegistryValue Type="string" Name="Qingjian.png" Value="" />
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\Qingjian.jpg">
+                    <RegistryValue Type="string" Value="JPEG image" />
+                    <RegistryKey Key="DefaultIcon">
+                        <RegistryValue Type="string" Value="&quot;[!Path]&quot;,0" />
+                    </RegistryKey>
+                    <RegistryKey Key="shell\open">
+                        <RegistryValue Type="string" Value="Open with {{product_name}}" />
+                        <RegistryKey Key="command">
+                            <RegistryValue Type="string" Value="&quot;[!Path]&quot; &quot;%1&quot;" />
+                        </RegistryKey>
+                    </RegistryKey>
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\.jpg\OpenWithProgids">
+                    <RegistryValue Type="string" Name="Qingjian.jpg" Value="" />
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\Qingjian.jpeg">
+                    <RegistryValue Type="string" Value="JPEG image" />
+                    <RegistryKey Key="DefaultIcon">
+                        <RegistryValue Type="string" Value="&quot;[!Path]&quot;,0" />
+                    </RegistryKey>
+                    <RegistryKey Key="shell\open">
+                        <RegistryValue Type="string" Value="Open with {{product_name}}" />
+                        <RegistryKey Key="command">
+                            <RegistryValue Type="string" Value="&quot;[!Path]&quot; &quot;%1&quot;" />
+                        </RegistryKey>
+                    </RegistryKey>
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\.jpeg\OpenWithProgids">
+                    <RegistryValue Type="string" Name="Qingjian.jpeg" Value="" />
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\Qingjian.gif">
+                    <RegistryValue Type="string" Value="GIF image" />
+                    <RegistryKey Key="DefaultIcon">
+                        <RegistryValue Type="string" Value="&quot;[!Path]&quot;,0" />
+                    </RegistryKey>
+                    <RegistryKey Key="shell\open">
+                        <RegistryValue Type="string" Value="Open with {{product_name}}" />
+                        <RegistryKey Key="command">
+                            <RegistryValue Type="string" Value="&quot;[!Path]&quot; &quot;%1&quot;" />
+                        </RegistryKey>
+                    </RegistryKey>
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\.gif\OpenWithProgids">
+                    <RegistryValue Type="string" Name="Qingjian.gif" Value="" />
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\Qingjian.webp">
+                    <RegistryValue Type="string" Value="WebP image" />
+                    <RegistryKey Key="DefaultIcon">
+                        <RegistryValue Type="string" Value="&quot;[!Path]&quot;,0" />
+                    </RegistryKey>
+                    <RegistryKey Key="shell\open">
+                        <RegistryValue Type="string" Value="Open with {{product_name}}" />
+                        <RegistryKey Key="command">
+                            <RegistryValue Type="string" Value="&quot;[!Path]&quot; &quot;%1&quot;" />
+                        </RegistryKey>
+                    </RegistryKey>
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\.webp\OpenWithProgids">
+                    <RegistryValue Type="string" Name="Qingjian.webp" Value="" />
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\Qingjian.bmp">
+                    <RegistryValue Type="string" Value="BMP image" />
+                    <RegistryKey Key="DefaultIcon">
+                        <RegistryValue Type="string" Value="&quot;[!Path]&quot;,0" />
+                    </RegistryKey>
+                    <RegistryKey Key="shell\open">
+                        <RegistryValue Type="string" Value="Open with {{product_name}}" />
+                        <RegistryKey Key="command">
+                            <RegistryValue Type="string" Value="&quot;[!Path]&quot; &quot;%1&quot;" />
+                        </RegistryKey>
+                    </RegistryKey>
+                </RegistryKey>
+                <RegistryKey Root="HKMU" Key="Software\Classes\.bmp\OpenWithProgids">
+                    <RegistryValue Type="string" Name="Qingjian.bmp" Value="" />
                 </RegistryKey>
             </Component>
             <Component Id="Path" Guid="{{path_component_guid}}" Win64="$(var.Win64)">

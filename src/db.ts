@@ -170,7 +170,9 @@ export async function createFile(kind: FileKind, title?: string): Promise<Office
 export function defaultTitle(kind: FileKind): string {
   if (kind === 'writer') return '未命名文档'
   if (kind === 'sheet') return '未命名表格'
-  return '未命名演示'
+  if (kind === 'slides') return '未命名演示'
+  if (kind === 'pdf') return '未命名 PDF'
+  return '未命名图片'
 }
 
 export async function desktopStorageDir(): Promise<string | null> {

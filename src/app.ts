@@ -1,6 +1,8 @@
 import { getFile } from './db.ts'
 import { renderHome } from './home.ts'
+import { renderImage } from './image-viewer.ts'
 import { bindOpenedFiles } from './open-disk.ts'
+import { renderPdf } from './pdf-viewer.ts'
 import { renderSheet } from './sheet.ts'
 import { renderSlides } from './slides.ts'
 import type { OfficeFile } from './types.ts'
@@ -36,7 +38,9 @@ export function startApp(root: HTMLElement): void {
     }
     if (file.kind === 'writer') cleanup = renderWriter(root, host)
     else if (file.kind === 'sheet') cleanup = renderSheet(root, host)
-    else cleanup = renderSlides(root, host)
+    else if (file.kind === 'slides') cleanup = renderSlides(root, host)
+    else if (file.kind === 'pdf') cleanup = renderPdf(root, host)
+    else cleanup = renderImage(root, host)
   }
 
   const route = async () => {
