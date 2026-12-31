@@ -1,0 +1,199 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Qingjian",
+  "version": "1.0.0",
+  "identifier": "com.qingjian.desktop",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://127.0.0.1:5173",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "青简",
+        "width": 1280,
+        "height": 840,
+        "minWidth": 960,
+        "minHeight": 640,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "fileAssociations": [
+      {
+        "ext": ["docx"],
+        "name": "Qingjian.docx",
+        "description": "Word 文档",
+        "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "role": "Editor"
+      },
+      {
+        "ext": ["xlsx"],
+        "name": "Qingjian.xlsx",
+        "description": "Excel 工作簿",
+        "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "role": "Editor"
+      },
+      {
+        "ext": ["pptx"],
+        "name": "Qingjian.pptx",
+        "description": "PowerPoint 演示文稿",
+        "mimeType": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "role": "Editor"
+      },
+      {
+        "ext": ["qj"],
+        "name": "Qingjian.qj",
+        "description": "青简文件",
+        "mimeType": "application/json",
+        "role": "Editor"
+      },
+      {
+        "ext": ["pdf"],
+        "name": "Qingjian.pdf",
+        "description": "PDF 文档",
+        "mimeType": "application/pdf",
+        "role": "Viewer"
+      },
+      {
+        "ext": ["png"],
+        "name": "Qingjian.png",
+        "description": "PNG 图片",
+        "mimeType": "image/png",
+        "role": "Viewer"
+      },
+      {
+        "ext": ["jpg"],
+        "name": "Qingjian.jpg",
+        "description": "JPEG 图片",
+        "mimeType": "image/jpeg",
+        "role": "Viewer"
+      },
+      {
+        "ext": ["jpeg"],
+        "name": "Qingjian.jpeg",
+        "description": "JPEG 图片",
+        "mimeType": "image/jpeg",
+        "role": "Viewer"
+      },
+      {
+        "ext": ["gif"],
+        "name": "Qingjian.gif",
+        "description": "GIF 图片",
+        "mimeType": "image/gif",
+        "role": "Viewer"
+      },
+      {
+        "ext": ["webp"],
+        "name": "Qingjian.webp",
+        "description": "WebP 图片",
+        "mimeType": "image/webp",
+        "role": "Viewer"
+      },
+      {
+        "ext": ["bmp"],
+        "name": "Qingjian.bmp",
+        "description": "BMP 图片",
+        "mimeType": "image/bmp",
+        "role": "Viewer"
+      },
+      {
+        "ext": ["md"],
+        "name": "Qingjian.md",
+        "description": "Markdown 文本",
+        "mimeType": "text/markdown",
+        "role": "Editor"
+      },
+      {
+        "ext": ["txt"],
+        "name": "Qingjian.txt",
+        "description": "纯文本",
+        "mimeType": "text/plain",
+        "role": "Editor"
+      },
+      {
+        "ext": ["log"],
+        "name": "Qingjian.log",
+        "description": "日志文件",
+        "mimeType": "text/plain",
+        "role": "Editor"
+      },
+      {
+        "ext": ["csv"],
+        "name": "Qingjian.csv",
+        "description": "CSV 文本",
+        "mimeType": "text/csv",
+        "role": "Editor"
+      },
+      {
+        "ext": ["json"],
+        "name": "Qingjian.json",
+        "description": "JSON 文本",
+        "mimeType": "application/json",
+        "role": "Editor"
+      },
+      {
+        "ext": ["xml"],
+        "name": "Qingjian.xml",
+        "description": "XML 文本",
+        "mimeType": "application/xml",
+        "role": "Editor"
+      },
+      {
+        "ext": ["yml"],
+        "name": "Qingjian.yml",
+        "description": "YAML 文本",
+        "mimeType": "text/yaml",
+        "role": "Editor"
+      },
+      {
+        "ext": ["yaml"],
+        "name": "Qingjian.yaml",
+        "description": "YAML 文本",
+        "mimeType": "text/yaml",
+        "role": "Editor"
+      },
+      {
+        "ext": ["ini"],
+        "name": "Qingjian.ini",
+        "description": "INI 配置",
+        "mimeType": "text/plain",
+        "role": "Editor"
+      },
+      {
+        "ext": ["cfg"],
+        "name": "Qingjian.cfg",
+        "description": "配置文件",
+        "mimeType": "text/plain",
+        "role": "Editor"
+      }
+    ],
+    "windows": {
+      "nsis": {
+        "installerHooks": "./windows/hooks.nsh"
+      },
+      "wix": {
+        "template": "./windows/main.wxs"
+      }
+    },
+    "android": {
+      "debugApplicationIdSuffix": ".debug"
+    }
+  }
+}
