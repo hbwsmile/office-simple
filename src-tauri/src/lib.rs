@@ -332,7 +332,7 @@ pub fn run() {
   #[cfg(desktop)]
   let builder = builder
     .plugin(tauri_plugin_single_instance::init(|app, argv, cwd| {
-      let cwd = cwd.as_deref().map(Path::new);
+      let cwd = (!cwd.is_empty()).then(|| Path::new(cwd.as_str()));
       let (paths, errors) = collect_open_paths_with_cwd(argv.into_iter().skip(1), cwd);
       queue_open_paths(app, paths, errors);
     }))
