@@ -1,7 +1,20 @@
+use serde::Serialize;
 use serde_json::Value;
+use std::collections::HashSet;
 use std::fs;
-use std::path::PathBuf;
-use tauri::Manager;
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use tauri::{Emitter, Manager};
+
+struct OpenQueue(Mutex<Vec<String>>);
+struct AllowedWrites(Mutex<HashSet<PathBuf>>);
+
+#[derive(Serialize)]
+struct DiskFile {
+  path: String,
+  name: String,
+  bytes: Vec<u8>,
+}
 
 fn files_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
   let dir = app
@@ -25,9 +38,102 @@ fn safe_id(id: &str) -> Result<(), String> {
   Ok(())
 }
 
-fn file_path(app: &tauri::AppHandle, id: &str) -> Result<PathBuf, String> {
+fn native_file_path(app: &tauri::AppHandle, id: &str) -> Result<PathBuf, String> {
+  safe_id(id)?;
+  Ok(files_dir(app)?.join(format!("{id}.qj")))
+}
+
+fn legacy_file_path(app: &tauri::AppHandle, id: &str) -> Result<PathBuf, String> {
   safe_id(id)?;
   Ok(files_dir(app)?.join(format!("{id}.qj.json")))
+}
+
+fn existing_store_path(app: &tauri::AppHandle, id: &str) -> Result<PathBuf, String> {
+  let native = native_file_path(app, id)?;
+  if native.exists() {
+    return Ok(native);
+  }
+  let legacy = legacy_file_path(app, id)?;
+  if legacy.exists() {
+    return Ok(legacy);
+  }
+  Ok(native)
+}
+
+fn is_store_file(path: &Path) -> bool {
+  let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
+    return false;
+  };
+  let lower = name.to_ascii_lowercase();
+  lower.ends_with(".qj") || lower.ends_with(".qj.json")
+}
+
+fn allowed_open_path(path: &Path) -> bool {
+  if is_store_file(path) {
+    return true;
+  }
+  matches!(
+    path
+      .extension()
+      .and_then(|ext| ext.to_str())
+      .map(|ext| ext.to_ascii_lowercase())
+      .as_deref(),
+    Some("docx" | "xlsx" | "pptx" | "qj")
+  )
+}
+
+fn normalize_path(path: &str) -> Result<PathBuf, String> {
+  let mut raw = path.trim().trim_matches('"').to_string();
+  if let Some(stripped) = raw.strip_prefix("file:///") {
+    raw = stripped.replace('/', "\\");
+  } else if let Some(stripped) = raw.strip_prefix("file://") {
+    raw = stripped.replace('/', "\\");
+  }
+  let parsed = PathBuf::from(raw);
+  if !parsed.exists() {
+    return Err("找不到要打开的文件".into());
+  }
+  let canon = parsed.canonicalize().map_err(|err| err.to_string())?;
+  let text = canon.to_string_lossy();
+  if let Some(stripped) = text.strip_prefix(r"\\?\") {
+    Ok(PathBuf::from(stripped))
+  } else {
+    Ok(canon)
+  }
+}
+
+fn collect_open_paths<I, S>(args: I) -> Vec<String>
+where
+  I: IntoIterator<Item = S>,
+  S: AsRef<str>,
+{
+  let mut files = Vec::new();
+  for arg in args {
+    let value = arg.as_ref().trim();
+    if value.is_empty() || value.starts_with('-') {
+      continue;
+    }
+    if let Ok(path) = normalize_path(value) {
+      if allowed_open_path(&path) {
+        files.push(path.to_string_lossy().into_owned());
+      }
+    }
+  }
+  files
+}
+
+fn queue_open_paths(app: &tauri::AppHandle, paths: Vec<String>) {
+  if paths.is_empty() {
+    return;
+  }
+  if let Ok(mut queue) = app.state::<OpenQueue>().0.lock() {
+    queue.extend(paths.clone());
+  }
+  let _ = app.emit("opened-files", paths);
+  if let Some(window) = app.get_webview_window("main") {
+    let _ = window.unminimize();
+    let _ = window.set_focus();
+  }
 }
 
 #[tauri::command]
@@ -37,7 +143,7 @@ fn list_files(app: tauri::AppHandle) -> Result<Vec<Value>, String> {
   for entry in fs::read_dir(dir).map_err(|err| err.to_string())? {
     let entry = entry.map_err(|err| err.to_string())?;
     let path = entry.path();
-    if path.extension().and_then(|ext| ext.to_str()) != Some("json") {
+    if !is_store_file(&path) {
       continue;
     }
     let text = fs::read_to_string(&path).map_err(|err| err.to_string())?;
@@ -55,7 +161,7 @@ fn list_files(app: tauri::AppHandle) -> Result<Vec<Value>, String> {
 
 #[tauri::command]
 fn get_file(app: tauri::AppHandle, id: String) -> Result<Option<Value>, String> {
-  let path = file_path(&app, &id)?;
+  let path = existing_store_path(&app, &id)?;
   if !path.exists() {
     return Ok(None);
   }
@@ -70,17 +176,25 @@ fn save_file(app: tauri::AppHandle, file: Value) -> Result<(), String> {
     .get("id")
     .and_then(Value::as_str)
     .ok_or_else(|| "缺少文件编号".to_string())?;
-  let path = file_path(&app, id)?;
+  let path = native_file_path(&app, id)?;
   let text = serde_json::to_string_pretty(&file).map_err(|err| err.to_string())?;
-  fs::write(path, text).map_err(|err| err.to_string())?;
+  fs::write(&path, text).map_err(|err| err.to_string())?;
+  let legacy = legacy_file_path(&app, id)?;
+  if legacy.exists() {
+    let _ = fs::remove_file(legacy);
+  }
   Ok(())
 }
 
 #[tauri::command]
 fn delete_file(app: tauri::AppHandle, id: String) -> Result<(), String> {
-  let path = file_path(&app, &id)?;
-  if path.exists() {
-    fs::remove_file(path).map_err(|err| err.to_string())?;
+  let native = native_file_path(&app, &id)?;
+  if native.exists() {
+    fs::remove_file(native).map_err(|err| err.to_string())?;
+  }
+  let legacy = legacy_file_path(&app, &id)?;
+  if legacy.exists() {
+    fs::remove_file(legacy).map_err(|err| err.to_string())?;
   }
   Ok(())
 }
@@ -90,9 +204,66 @@ fn storage_dir(app: tauri::AppHandle) -> Result<String, String> {
   Ok(files_dir(&app)?.to_string_lossy().into_owned())
 }
 
+#[tauri::command]
+fn take_opened_files(app: tauri::AppHandle) -> Result<Vec<String>, String> {
+  let state = app.state::<OpenQueue>();
+  let mut queue = state.0.lock().map_err(|err| err.to_string())?;
+  Ok(std::mem::take(&mut *queue))
+}
+
+#[tauri::command]
+fn read_disk_file(app: tauri::AppHandle, path: String) -> Result<DiskFile, String> {
+  let resolved = normalize_path(&path)?;
+  if !allowed_open_path(&resolved) {
+    return Err("不支持打开这种文件".into());
+  }
+  let bytes = fs::read(&resolved).map_err(|err| err.to_string())?;
+  if let Ok(mut allowed) = app.state::<AllowedWrites>().0.lock() {
+    allowed.insert(resolved.clone());
+  }
+  Ok(DiskFile {
+    name: resolved
+      .file_name()
+      .and_then(|name| name.to_str())
+      .unwrap_or("未命名")
+      .to_string(),
+    path: resolved.to_string_lossy().into_owned(),
+    bytes,
+  })
+}
+
+#[tauri::command]
+fn write_disk_file(app: tauri::AppHandle, path: String, bytes: Vec<u8>) -> Result<(), String> {
+  let resolved = normalize_path(&path)?;
+  let state = app.state::<AllowedWrites>();
+  let allowed = state.0.lock().map_err(|err| err.to_string())?;
+  let permitted = allowed.iter().any(|item| item == &resolved)
+    || resolved
+      .canonicalize()
+      .ok()
+      .is_some_and(|canon| allowed.contains(&canon));
+  if !permitted {
+    return Err("只能写回本次打开的文件".into());
+  }
+  drop(allowed);
+  if let Some(parent) = resolved.parent() {
+    fs::create_dir_all(parent).map_err(|err| err.to_string())?;
+  }
+  fs::write(&resolved, bytes).map_err(|err| err.to_string())?;
+  Ok(())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+  let startup_files = collect_open_paths(std::env::args().skip(1));
+
   tauri::Builder::default()
+    .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
+      let paths = collect_open_paths(argv.into_iter().skip(1));
+      queue_open_paths(app, paths);
+    }))
+    .manage(OpenQueue(Mutex::new(startup_files)))
+    .manage(AllowedWrites(Mutex::new(HashSet::new())))
     .setup(|app| {
       if cfg!(debug_assertions) {
         app.handle().plugin(
@@ -108,7 +279,10 @@ pub fn run() {
       get_file,
       save_file,
       delete_file,
-      storage_dir
+      storage_dir,
+      take_opened_files,
+      read_disk_file,
+      write_disk_file
     ])
     .run(tauri::generate_context!())
     .expect("error while building tauri application");

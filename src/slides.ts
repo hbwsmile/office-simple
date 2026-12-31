@@ -1,4 +1,5 @@
 import { saveFile } from './db.ts'
+import { sourcePathLabel } from './desktop.ts'
 import { downloadBlob, pickFile, uid } from './ids.ts'
 import { exportPptx, importPptx } from './io.ts'
 import type { OfficeFile, Slide, SlideEl, SlideElKind } from './types.ts'
@@ -70,6 +71,7 @@ export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
         <button class="ghost" data-act="back">返回</button>
         <input class="title-input" value="${file.title.replaceAll('"', '&quot;')}" />
         <span class="save-state" data-save>已保存</span>
+        <span class="save-path" data-path></span>
         <div class="spacer"></div>
         <button class="ghost" data-act="import">导入 .pptx</button>
         <button class="ghost" data-act="export">导出 .pptx</button>
@@ -112,14 +114,21 @@ export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
   const presentStage = root.querySelector<HTMLElement>('[data-present-stage]')!
   const titleInput = root.querySelector<HTMLInputElement>('.title-input')!
   const saveState = root.querySelector<HTMLElement>('[data-save]')!
+  const pathEl = root.querySelector<HTMLElement>('[data-path]')!
+  pathEl.textContent = sourcePathLabel(file)
 
   const persist = async () => {
     file.title = titleInput.value.trim() || '未命名演示'
     file.slides = doc
     saveState.textContent = '保存中…'
-    await saveFile(file)
-    host.onChange(file)
-    saveState.textContent = '已保存'
+    try {
+      await saveFile(file)
+      host.onChange(file)
+      saveState.textContent = '已保存'
+    } catch (err) {
+      saveState.textContent = '保存失败'
+      throw err
+    }
   }
   const schedule = () => {
     saveState.textContent = '未保存'

@@ -63,7 +63,8 @@ button { cursor: pointer; }
 .kind.sheet { background: var(--pine); }
 .kind.slides { background: #8a6a2f; }
 .file-title { font-weight: 600; }
-.file-time, .empty, .save-state { color: var(--ink-soft); }
+.file-time, .empty, .save-state, .save-path { color: var(--ink-soft); }
+.save-path { font-size: 12px; max-width: min(56vw, 640px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .empty { padding: 18px; background: var(--paper-2); border-radius: 14px; }
 
 .editor-shell { min-height: 100vh; display: flex; flex-direction: column; }

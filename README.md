@@ -42,10 +42,15 @@ npm run desktop:build
 
 Linux 构建产物在 `src-tauri/target/release/` 和 `src-tauri/target/release/bundle/`。Windows 安装包需要在 Windows 上安装 Visual Studio Build Tools 与 WebView2 后再执行同一条打包命令。
 
+Windows 安装包会把青简登记为 `.docx`、`.xlsx`、`.pptx` 和 `.qj` 的可用打开方式，并出现在“打开方式”和默认应用列表中。安装程序不会在用户不知情时抢走已有的默认应用。若 Windows 已经把这些类型交给其他软件，需要在“打开方式”或“设置 → 应用 → 默认应用”里选择青简。`.qj` 是青简自己的保存格式，安装后可以由青简直接打开。
+
+从资源管理器打开的 Office 文件，保存时会写回原文件。`.docx` / `.pptx` 的导入导出仍可能简化复杂排版，写回后以青简能保存的内容为准。编辑器顶部会显示当前写回路径。
+
 ## 说明
 
 - 无需登录
 - 网页版数据只存在当前浏览器
 - 桌面版数据写在本机，首页会显示保存目录
+- 桌面版内部文件使用 `.qj` 扩展名，并继续读取旧的 `.qj.json`
 - `.docx` 导入依赖 Mammoth，复杂排版可能被简化
 - `.pptx` 导入会提取幻灯片中的文本和基本形状，动画、母版和精细样式不会完整还原

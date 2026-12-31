@@ -49,6 +49,8 @@ export type SlidesDoc = {
   slides: Slide[]
 }
 
+export type SourceFormat = 'qj' | 'docx' | 'xlsx' | 'pptx'
+
 export type OfficeFile = {
   id: string
   kind: FileKind
@@ -58,6 +60,8 @@ export type OfficeFile = {
   writer?: WriterDoc
   sheet?: SheetDoc
   slides?: SlidesDoc
+  sourcePath?: string
+  sourceFormat?: SourceFormat
 }
 
 export const KIND_LABEL: Record<FileKind, string> = {

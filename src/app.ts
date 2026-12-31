@@ -1,5 +1,6 @@
 import { getFile } from './db.ts'
 import { renderHome } from './home.ts'
+import { bindOpenedFiles } from './open-disk.ts'
 import { renderSheet } from './sheet.ts'
 import { renderSlides } from './slides.ts'
 import type { OfficeFile } from './types.ts'
@@ -58,5 +59,5 @@ export function startApp(root: HTMLElement): void {
   window.addEventListener('hashchange', () => {
     void route()
   })
-  void route()
+  void route().then(() => bindOpenedFiles(openFile))
 }

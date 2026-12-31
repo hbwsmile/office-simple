@@ -1,6 +1,7 @@
 import { desktopInvoke, isDesktopApp } from './desktop.ts'
 import type { FileKind, OfficeFile, SheetDoc, SlidesDoc, WriterDoc } from './types.ts'
 import { now, uid } from './ids.ts'
+import { exportDocx, exportPptx, exportXlsx } from './io.ts'
 
 const DB_NAME = 'qingjian-office'
 const STORE = 'files'
@@ -108,10 +109,29 @@ export async function getFile(id: string): Promise<OfficeFile | undefined> {
   })
 }
 
+async function writeBackSource(file: OfficeFile): Promise<void> {
+  if (!file.sourcePath || !file.sourceFormat) return
+  let bytes: Uint8Array
+  if (file.sourceFormat === 'qj') {
+    bytes = new TextEncoder().encode(JSON.stringify(file, null, 2))
+  } else if (file.sourceFormat === 'docx' && file.writer) {
+    bytes = new Uint8Array(await (await exportDocx(file.writer, file.title)).arrayBuffer())
+  } else if (file.sourceFormat === 'xlsx' && file.sheet) {
+    bytes = new Uint8Array(await (await exportXlsx(file.sheet)).arrayBuffer())
+  } else if (file.sourceFormat === 'pptx' && file.slides) {
+    bytes = new Uint8Array(await (await exportPptx(file.slides, file.title)).arrayBuffer())
+  } else {
+    return
+  }
+  await desktopInvoke('write_disk_file', { path: file.sourcePath, bytes: Array.from(bytes) })
+}
+
 export async function saveFile(file: OfficeFile): Promise<void> {
   const next = { ...file, updatedAt: now() }
+  file.updatedAt = next.updatedAt
   if (isDesktopApp()) {
     await desktopInvoke('save_file', { file: next })
+    await writeBackSource(next)
     return
   }
   const db = await openDb()

@@ -35,6 +35,44 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
+    "fileAssociations": [
+      {
+        "ext": ["docx"],
+        "name": "Qingjian.docx",
+        "description": "Word 文档",
+        "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "role": "Editor"
+      },
+      {
+        "ext": ["xlsx"],
+        "name": "Qingjian.xlsx",
+        "description": "Excel 工作簿",
+        "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "role": "Editor"
+      },
+      {
+        "ext": ["pptx"],
+        "name": "Qingjian.pptx",
+        "description": "PowerPoint 演示文稿",
+        "mimeType": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "role": "Editor"
+      },
+      {
+        "ext": ["qj"],
+        "name": "Qingjian.qj",
+        "description": "青简文件",
+        "mimeType": "application/json",
+        "role": "Editor"
+      }
+    ],
+    "windows": {
+      "nsis": {
+        "installerHooks": "./windows/hooks.nsh"
+      },
+      "wix": {
+        "template": "./windows/main.wxs"
+      }
+    },
     "android": {
       "debugApplicationIdSuffix": ".debug"
     }

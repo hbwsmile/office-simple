@@ -18,7 +18,7 @@ export async function renderHome(root: HTMLElement, host: HomeHost): Promise<voi
           <span class="brand-mark">简</span>
           <div>
             <h1>青简</h1>
-            <p>${desktop ? '写文档、做表格、编演示。文件保存在这台电脑上，关闭后再打开仍在。' : '写文档、做表格、编演示。文件保存在这台浏览器里，刷新后仍在。'}</p>
+            <p>${desktop ? '写文档、做表格、编演示。文件保存在这台电脑上，关闭后再打开仍在。也可双击 .docx、.xlsx、.pptx 或 .qj 文件打开。' : '写文档、做表格、编演示。文件保存在这台浏览器里，刷新后仍在。'}</p>
             ${storage ? `<p class="storage-path">本机目录：${storage}</p>` : ''}
           </div>
         </div>

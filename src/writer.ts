@@ -1,4 +1,5 @@
 import { saveFile } from './db.ts'
+import { sourcePathLabel } from './desktop.ts'
 import { downloadBlob, pickFile } from './ids.ts'
 import { exportDocx, importDocx } from './io.ts'
 import { sanitizeHtml } from './sanitize.ts'
@@ -20,6 +21,7 @@ export function renderWriter(root: HTMLElement, host: WriterHost): () => void {
         <button class="ghost" data-act="back">返回</button>
         <input class="title-input" value="${file.title.replaceAll('"', '&quot;')}" />
         <span class="save-state" data-save>已保存</span>
+        <span class="save-path" data-path></span>
         <div class="spacer"></div>
         <button class="ghost" data-act="import">导入 .docx</button>
         <button class="ghost" data-act="export">导出 .docx</button>
@@ -58,6 +60,8 @@ export function renderWriter(root: HTMLElement, host: WriterHost): () => void {
   const paper = root.querySelector<HTMLElement>('[data-paper]')!
   const titleInput = root.querySelector<HTMLInputElement>('.title-input')!
   const saveState = root.querySelector<HTMLElement>('[data-save]')!
+  const pathEl = root.querySelector<HTMLElement>('[data-path]')!
+  pathEl.textContent = sourcePathLabel(file)
   paper.innerHTML = sanitizeHtml(file.writer.html)
 
   let timer = 0
@@ -65,9 +69,14 @@ export function renderWriter(root: HTMLElement, host: WriterHost): () => void {
     file.title = titleInput.value.trim() || '未命名文档'
     file.writer = { html: sanitizeHtml(paper.innerHTML) }
     saveState.textContent = '保存中…'
-    await saveFile(file)
-    host.onChange(file)
-    saveState.textContent = '已保存'
+    try {
+      await saveFile(file)
+      host.onChange(file)
+      saveState.textContent = '已保存'
+    } catch (err) {
+      saveState.textContent = '保存失败'
+      throw err
+    }
   }
   const schedule = () => {
     saveState.textContent = '未保存'
