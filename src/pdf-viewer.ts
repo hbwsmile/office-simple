@@ -108,11 +108,13 @@ export function renderPdf(root: HTMLElement, host: ViewerHost): () => void {
       canvas.style.height = `${Math.floor(viewport.height)}px`
       const context = canvas.getContext('2d')
       if (context) {
-        context.setTransform(outputScale, 0, 0, outputScale, 0, 0)
+        context.setTransform(1, 0, 0, 1, 0, 0)
         context.fillStyle = '#ffffff'
-        context.fillRect(0, 0, viewport.width, viewport.height)
+        context.fillRect(0, 0, canvas.width, canvas.height)
       }
       pages.append(canvas)
+      // pdf.js applies this transform itself. Do not also scale the canvas context,
+      // or high-DPI screens paint the page at DPR² and clip the right edge.
       const transform = outputScale !== 1 ? [outputScale, 0, 0, outputScale, 0, 0] : undefined
       const task = page.render({ canvas, viewport, transform })
       tasks.push(task)
