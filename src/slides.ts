@@ -97,9 +97,7 @@ export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
       </div>
       <div class="slides-layout">
         <aside class="slide-list" data-list></aside>
-        <div class="stage-wrap">
-          <div class="stage" data-stage></div>
-        </div>
+        <div class="stage-wrap" data-stages></div>
       </div>
       <div class="present-layer hidden" data-present>
         <div class="present-stage" data-present-stage></div>
@@ -109,7 +107,7 @@ export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
   `
 
   const list = root.querySelector<HTMLElement>('[data-list]')!
-  const stage = root.querySelector<HTMLElement>('[data-stage]')!
+  const stageWrap = root.querySelector<HTMLElement>('[data-stages]')!
   const presentLayer = root.querySelector<HTMLElement>('[data-present]')!
   const presentStage = root.querySelector<HTMLElement>('[data-present-stage]')!
   const titleInput = root.querySelector<HTMLInputElement>('.title-input')!
@@ -176,13 +174,17 @@ export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
     return node
   }
 
-  const paintStage = (target: HTMLElement, editable: boolean) => {
-    const slide = current()
+  const paintStage = (target: HTMLElement, editable: boolean, slide = current()) => {
     target.style.background = slide.background
-    target.replaceChildren(...slide.elements.map((el) => drawEl(el, editable)))
+    target.replaceChildren(...slide.elements.map((el) => drawEl(el, editable && slide === current())))
   }
 
-  const paint = () => {
+  const scrollToCurrent = () => {
+    stageWrap.querySelector<HTMLElement>(`[data-index="${index}"]`)?.scrollIntoView({ block: 'nearest' })
+  }
+
+  const paint = (scroll = false) => {
+    const top = stageWrap.scrollTop
     list.replaceChildren(
       ...doc.slides.map((slide, i) => {
         const btn = document.createElement('button')
@@ -191,18 +193,64 @@ export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
         btn.onclick = () => {
           index = i
           selected = null
-          paint()
+          paint(true)
         }
         return btn
       }),
     )
-    paintStage(stage, true)
+    stageWrap.replaceChildren(
+      ...doc.slides.map((slide, i) => {
+        const node = document.createElement('div')
+        node.className = `stage${i === index ? ' active' : ''}`
+        node.dataset.index = String(i)
+        paintStage(node, true, slide)
+        return node
+      }),
+    )
     if (presenting) paintStage(presentStage, false)
+    if (scroll) scrollToCurrent()
+    else stageWrap.scrollTop = top
   }
 
   const findEl = (id: string | null) => current().elements.find((el) => el.id === id)
 
-  stage.addEventListener('mousedown', (ev) => {
+  const markActive = () => {
+    stageWrap.querySelectorAll('.stage').forEach((item, i) => item.classList.toggle('active', i === index))
+    list.querySelectorAll('.thumb').forEach((item, i) => item.classList.toggle('active', i === index))
+  }
+
+  const syncActiveFromScroll = () => {
+    const stages = [...stageWrap.querySelectorAll<HTMLElement>('.stage')]
+    if (!stages.length) return
+    const wrapRect = stageWrap.getBoundingClientRect()
+    const mid = wrapRect.top + wrapRect.height / 2
+    let best = 0
+    let bestDist = Infinity
+    stages.forEach((stage, i) => {
+      const rect = stage.getBoundingClientRect()
+      const dist = Math.abs(rect.top + rect.height / 2 - mid)
+      if (dist < bestDist) {
+        bestDist = dist
+        best = i
+      }
+    })
+    if (best === index) return
+    index = best
+    selected = null
+    markActive()
+  }
+
+  stageWrap.addEventListener('scroll', syncActiveFromScroll, { passive: true })
+
+  stageWrap.addEventListener('mousedown', (ev) => {
+    const stage = (ev.target as HTMLElement).closest<HTMLElement>('.stage')
+    if (!stage) return
+    const stageIndex = Number(stage.dataset.index)
+    if (stageIndex !== index) {
+      index = stageIndex
+      selected = null
+      markActive()
+    }
     const handle = (ev.target as HTMLElement).closest('.resize-handle')
     const node = (ev.target as HTMLElement).closest<HTMLElement>('.slide-el')
     if (!node) {
@@ -232,7 +280,7 @@ export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
         el.x = Math.min(100 - el.w, Math.max(0, orig.x + dx))
         el.y = Math.min(100 - el.h, Math.max(0, orig.y + dy))
       }
-      const live = stage.querySelector<HTMLElement>(`[data-id="${el.id}"]`)
+      const live = stage.querySelector<HTMLElement>(`:scope > [data-id="${el.id}"]`)
       if (live) {
         live.style.left = `${el.x}%`
         live.style.top = `${el.y}%`
@@ -246,13 +294,13 @@ export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
       paint()
       if (dragged) schedule()
       if (!dragged && el.kind === 'text') {
-        const editable = stage.querySelector<HTMLElement>(`[data-id="${el.id}"] .slide-el-text`)
+        const editable = stage.querySelector<HTMLElement>(`:scope > [data-id="${el.id}"] .slide-el-text`)
         editable?.focus()
       }
     }
     window.addEventListener('mousemove', move)
     window.addEventListener('mouseup', up)
-    stage.querySelectorAll('.slide-el').forEach((item) => item.classList.toggle('selected', (item as HTMLElement).dataset.id === selected))
+    stage.querySelectorAll(':scope > .slide-el').forEach((item) => item.classList.toggle('selected', (item as HTMLElement).dataset.id === selected))
   })
 
   const startPresent = () => {
@@ -299,10 +347,10 @@ export function renderSlides(root: HTMLElement, host: SlidesHost): () => void {
       const el = makeEl(current(), add)
       current().elements.push(el)
       selected = el.id
-      paint()
+      paint(true)
       schedule()
       if (add === 'text') {
-        const editable = stage.querySelector<HTMLElement>(`[data-id="${el.id}"] .slide-el-text`)
+        const editable = stageWrap.querySelector<HTMLElement>(`[data-index="${index}"] [data-id="${el.id}"] .slide-el-text`)
         if (editable) {
           editable.focus()
           const range = document.createRange()

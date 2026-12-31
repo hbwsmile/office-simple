@@ -15,7 +15,7 @@
 }
 
 * { box-sizing: border-box; }
-html, body, #app { margin: 0; min-height: 100%; }
+html, body, #app { margin: 0; min-height: 100%; height: 100%; }
 body { background:
   radial-gradient(circle at top left, rgba(196, 163, 90, 0.16), transparent 28%),
   linear-gradient(180deg, #efe6d6, var(--paper)); }
@@ -75,7 +75,7 @@ button { cursor: pointer; }
 .save-path { font-size: 12px; max-width: min(56vw, 640px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .empty { padding: 18px; background: var(--paper-2); border-radius: 14px; }
 
-.editor-shell { min-height: 100vh; display: flex; flex-direction: column; }
+.editor-shell { height: 100vh; min-height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
 .topbar, .toolbar, .formula-bar {
   display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
   padding: 10px 14px; background: rgba(255, 250, 241, 0.92); border-bottom: 1px solid var(--line);
@@ -93,7 +93,7 @@ button { cursor: pointer; }
 .color-lab { display: flex; gap: 6px; align-items: center; color: var(--ink-soft); }
 .toolbar select { border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; background: white; }
 
-.paper-wrap { flex: 1; overflow: auto; padding: 28px 16px 48px; }
+.paper-wrap { flex: 1; overflow: auto; padding: 28px 16px 48px; overscroll-behavior: contain; scroll-behavior: auto; }
 .paper {
   width: min(820px, 100%); min-height: 980px; margin: 0 auto; background: white;
   padding: 64px 72px; box-shadow: var(--shadow); outline: none;
@@ -125,11 +125,16 @@ button { cursor: pointer; }
 .thumb.active { border-color: var(--pine); box-shadow: inset 0 0 0 1px var(--pine); }
 .thumb span { display: block; font-size: 12px; color: var(--ink-soft); }
 .thumb em { font-style: normal; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.stage-wrap { display: grid; place-items: center; padding: 24px; overflow: auto; }
+.stage-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 28px;
+  padding: 24px 16px 48px; overflow: auto; min-height: 0;
+  overscroll-behavior: contain; scroll-behavior: auto;
+}
 .stage, .present-stage {
-  position: relative; width: min(960px, 100%); aspect-ratio: 16 / 9;
+  position: relative; width: min(960px, 100%); aspect-ratio: 16 / 9; flex: 0 0 auto;
   background: #f7f1e6; box-shadow: var(--shadow); overflow: hidden;
 }
+.stage.active { outline: 2px solid var(--pine); }
 .slide-el { position: absolute; user-select: none; overflow: hidden; }
 .slide-el.selected { outline: 2px solid var(--cinnabar); z-index: 2; }
 .slide-el-text {
@@ -162,6 +167,8 @@ button { cursor: pointer; }
   flex: 1; overflow: auto; padding: 24px 16px 40px;
   display: flex; justify-content: center; align-items: flex-start;
 }
+.pdf-stage { align-items: stretch; overflow: auto; overscroll-behavior: contain; scroll-behavior: auto; }
+.pdf-pages { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; }
 .viewer-stage canvas { background: white; box-shadow: var(--shadow); }
 .image-stage { align-items: center; }
 .image-stage img { background: white; box-shadow: var(--shadow); max-width: none; }

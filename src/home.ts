@@ -43,7 +43,7 @@ export async function renderHome(root: HTMLElement, host: HomeHost): Promise<voi
       <section class="open-row">
         <button class="create-card pdf" data-open="pdf">
           <strong>打开 PDF</strong>
-          <span>按页查看，可翻页和缩放</span>
+          <span>向下滚动查看，可缩放</span>
         </button>
         <button class="create-card image" data-open="image">
           <strong>打开图片</strong>

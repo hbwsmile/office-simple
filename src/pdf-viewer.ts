@@ -23,17 +23,15 @@ export function renderPdf(root: HTMLElement, host: ViewerHost): () => void {
         <span class="viewer-note">仅查看，不能编辑 PDF</span>
       </header>
       <div class="toolbar">
-        <button data-act="prev">上一页</button>
-        <span class="page-label" data-page>第 1 / 1 页</span>
-        <button data-act="next">下一页</button>
+        <span class="page-label" data-page>共 0 页</span>
         <span class="sep"></span>
         <button data-act="zoom-out">缩小</button>
         <button data-act="zoom-in">放大</button>
         <button data-act="fit">适应宽度</button>
       </div>
-      <div class="viewer-stage" data-stage>
+      <div class="viewer-stage pdf-stage" data-stage>
         <p class="empty" data-status>正在打开 PDF…</p>
-        <canvas data-canvas hidden></canvas>
+        <div class="pdf-pages" data-pages hidden></div>
       </div>
     </div>
   `
@@ -42,28 +40,28 @@ export function renderPdf(root: HTMLElement, host: ViewerHost): () => void {
   const pathEl = root.querySelector<HTMLElement>('[data-path]')!
   pathEl.textContent = file.sourcePath ? `来源：${file.sourcePath}` : ''
 
-  const canvas = root.querySelector<HTMLCanvasElement>('[data-canvas]')!
+  const pages = root.querySelector<HTMLElement>('[data-pages]')!
   const status = root.querySelector<HTMLElement>('[data-status]')!
   const pageLabel = root.querySelector<HTMLElement>('[data-page]')!
   const stage = root.querySelector<HTMLElement>('[data-stage]')!
 
   let pdf: PDFDocumentProxy | null = null
   let loading: PDFDocumentLoadingTask | null = null
-  let pageNum = 1
   let scale = 1
   let fitWidth = true
-  let renderTask: RenderTask | null = null
+  let renderGen = 0
+  const tasks: RenderTask[] = []
   let closed = false
 
   const setStatus = (text: string) => {
     status.hidden = false
     status.textContent = text
-    canvas.hidden = true
+    pages.hidden = true
   }
 
-  const currentScale = async () => {
+  const usedScale = async () => {
     if (!pdf) return scale
-    const page = await pdf.getPage(pageNum)
+    const page = await pdf.getPage(1)
     const base = page.getViewport({ scale: 1 })
     if (!fitWidth) return scale
     const width = Math.max(320, stage.clientWidth - 48)
@@ -72,34 +70,52 @@ export function renderPdf(root: HTMLElement, host: ViewerHost): () => void {
 
   const draw = async () => {
     if (!pdf || closed) return
-    renderTask?.cancel()
-    const page = await pdf.getPage(pageNum)
-    const usedScale = await currentScale()
-    scale = usedScale
-    const viewport = page.getViewport({ scale: usedScale })
+    const gen = ++renderGen
+    for (const task of tasks) task.cancel()
+    tasks.length = 0
+    const nextScale = await usedScale()
+    if (gen !== renderGen || closed || !pdf) return
+    scale = nextScale
     const outputScale = window.devicePixelRatio || 1
-    canvas.width = Math.floor(viewport.width * outputScale)
-    canvas.height = Math.floor(viewport.height * outputScale)
-    canvas.style.width = `${Math.floor(viewport.width)}px`
-    canvas.style.height = `${Math.floor(viewport.height)}px`
-    const context = canvas.getContext('2d')
-    if (!context) {
-      setStatus('无法绘制这一页')
-      return
-    }
-    const transform = outputScale !== 1 ? [outputScale, 0, 0, outputScale, 0, 0] : undefined
-    renderTask = page.render({ canvas, viewport, transform })
-    try {
-      await renderTask.promise
-    } catch (err) {
-      if (closed) return
-      if (err && typeof err === 'object' && 'name' in err && err.name === 'RenderingCancelledException') return
-      setStatus('无法显示这一页')
-      return
-    }
+    const scrollRatio = stage.scrollHeight > 0 ? stage.scrollTop / stage.scrollHeight : 0
+    const doc = pdf
+    const prepared = await Promise.all(
+      Array.from({ length: doc.numPages }, async (_, index) => {
+        const page = await doc.getPage(index + 1)
+        return { page, viewport: page.getViewport({ scale }) }
+      }),
+    )
+    if (gen !== renderGen || closed) return
+    pages.replaceChildren()
+    const jobs = prepared.map(({ page, viewport }) => {
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.floor(viewport.width * outputScale)
+      canvas.height = Math.floor(viewport.height * outputScale)
+      canvas.style.width = `${Math.floor(viewport.width)}px`
+      canvas.style.height = `${Math.floor(viewport.height)}px`
+      const context = canvas.getContext('2d')
+      if (context) {
+        context.setTransform(outputScale, 0, 0, outputScale, 0, 0)
+        context.fillStyle = '#ffffff'
+        context.fillRect(0, 0, viewport.width, viewport.height)
+      }
+      pages.append(canvas)
+      const transform = outputScale !== 1 ? [outputScale, 0, 0, outputScale, 0, 0] : undefined
+      const task = page.render({ canvas, viewport, transform })
+      tasks.push(task)
+      return task.promise
+    })
     status.hidden = true
-    canvas.hidden = false
-    pageLabel.textContent = `第 ${pageNum} / ${pdf.numPages} 页`
+    pages.hidden = false
+    pageLabel.textContent = `共 ${doc.numPages} 页`
+    stage.scrollTop = scrollRatio * stage.scrollHeight
+    try {
+      await Promise.all(jobs)
+    } catch (err) {
+      if (closed || gen !== renderGen) return
+      if (err && typeof err === 'object' && 'name' in err && err.name === 'RenderingCancelledException') return
+      setStatus('无法显示页面')
+    }
   }
 
   const load = async () => {
@@ -115,7 +131,6 @@ export function renderPdf(root: HTMLElement, host: ViewerHost): () => void {
         await loading.destroy()
         return
       }
-      pageNum = 1
       await draw()
     } catch (err) {
       console.error(err)
@@ -124,16 +139,6 @@ export function renderPdf(root: HTMLElement, host: ViewerHost): () => void {
   }
 
   root.querySelector('[data-act="back"]')!.addEventListener('click', () => host.onBack())
-  root.querySelector('[data-act="prev"]')!.addEventListener('click', () => {
-    if (!pdf || pageNum <= 1) return
-    pageNum -= 1
-    void draw()
-  })
-  root.querySelector('[data-act="next"]')!.addEventListener('click', () => {
-    if (!pdf || pageNum >= pdf.numPages) return
-    pageNum += 1
-    void draw()
-  })
   root.querySelector('[data-act="zoom-out"]')!.addEventListener('click', () => {
     fitWidth = false
     scale = Math.max(0.4, scale - 0.15)
@@ -149,27 +154,12 @@ export function renderPdf(root: HTMLElement, host: ViewerHost): () => void {
     void draw()
   })
 
-  const onKey = (ev: KeyboardEvent) => {
-    if (ev.key === 'ArrowLeft' || ev.key === 'PageUp') {
-      if (pdf && pageNum > 1) {
-        pageNum -= 1
-        void draw()
-      }
-    }
-    if (ev.key === 'ArrowRight' || ev.key === 'PageDown') {
-      if (pdf && pageNum < pdf.numPages) {
-        pageNum += 1
-        void draw()
-      }
-    }
-  }
-  window.addEventListener('keydown', onKey)
   void load()
 
   return () => {
     closed = true
-    window.removeEventListener('keydown', onKey)
-    renderTask?.cancel()
+    renderGen += 1
+    for (const task of tasks) task.cancel()
     void loading?.destroy()
   }
 }
