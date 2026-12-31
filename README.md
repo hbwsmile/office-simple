@@ -6,12 +6,12 @@
 
 适用于 **Windows x64**，以下两个安装包任选其一：
 
-- [下载 EXE 安装程序（推荐）](https://github.com/hbwsmile/office-hb/releases/download/v1.0.1/Qingjian_1.0.1_x64-setup.exe) · 双击运行，按向导安装。
-- [下载 MSI 安装包](https://github.com/hbwsmile/office-hb/releases/download/v1.0.1/Qingjian_1.0.1_x64_en-US.msi) · 适合使用 Windows Installer 部署。
+- [下载 EXE 安装程序（推荐）](https://github.com/hbwsmile/office-simple/releases/download/v1.0.1/Qingjian_1.0.1_x64-setup.exe) · 双击运行，按向导安装。
+- [下载 MSI 安装包](https://github.com/hbwsmile/office-simple/releases/download/v1.0.1/Qingjian_1.0.1_x64_en-US.msi) · 适合使用 Windows Installer 部署。
 
 运行需要 **Microsoft Edge WebView2 运行时**。如果电脑上没有，请从 [微软官网下载 WebView2](https://developer.microsoft.com/microsoft-edge/webview2/#download-section)。本版修复了高 DPI 屏幕上 PDF 右侧内容可能被裁切的问题。
 
-[阅读使用手册](docs/使用手册.md) · [查看版本发布页](https://github.com/hbwsmile/office-hb/releases/tag/v1.0.1)
+[阅读使用手册](docs/使用手册.md) · [查看版本发布页](https://github.com/hbwsmile/office-simple/releases/tag/v1.0.1)
 
 ## 打开与保存
 
