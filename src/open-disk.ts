@@ -107,6 +107,19 @@ function hideOpenHint(): void {
   openHint = undefined
 }
 
+export async function runWithOpenHint<T>(
+  name: string,
+  work: (setDetail: (detail: string) => void) => Promise<T>,
+): Promise<T> {
+  showOpenHint(`正在打开「${name}」，请稍候…`)
+  try {
+    await paintOpenHint()
+    return await work(updateOpenHint)
+  } finally {
+    hideOpenHint()
+  }
+}
+
 export async function bindOpenedFiles(
   onOpen: (file: OfficeFile | string) => Promise<void>,
   idForPath: (path: string) => string | undefined,

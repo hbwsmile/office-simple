@@ -277,6 +277,70 @@ try {
   await slow.waitForSelector('.open-progress', { state: 'detached' })
   await slow.locator('.paper').waitFor()
   console.log('✓ Desktop open progress: shown while reading, dismissed when ready or failed')
+
+  const android = await newPage({ userAgent: 'Mozilla/5.0 (Linux; Android 15)' })
+  await android.addInitScript(() => {
+    const files = new Map()
+    window.__TAURI_INTERNALS__ = {
+      invoke: async (cmd, args) => {
+        if (cmd === 'list_files') return structuredClone([...files.values()])
+        if (cmd === 'get_file') {
+          if (window.holdRead) await new Promise(resolve => { window.releaseRead = resolve })
+          return structuredClone(files.get(args.id))
+        }
+        if (cmd === 'save_file') {
+          files.set(args.file.id, structuredClone(args.file))
+          return
+        }
+        throw new Error(`Unexpected command: ${cmd}`)
+      },
+    }
+    const read = File.prototype.arrayBuffer
+    File.prototype.arrayBuffer = async function () {
+      if (window.holdRead) await new Promise(resolve => { window.releaseRead = resolve })
+      return read.call(this)
+    }
+  })
+  await android.goto(url)
+  await android.waitForSelector('.home')
+  await android.evaluate(() => { window.holdRead = true })
+  const picking = android.waitForEvent('filechooser')
+  await android.click('[data-open="office"]')
+  await (await picking).setFiles({ name: '手机文档.docx', buffer: word, mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' })
+  await android.waitForSelector('.open-progress')
+  assert.match(await android.textContent('.open-progress'), /正在打开文件/)
+  assert.match(await android.textContent('.open-progress'), /手机文档\.docx/)
+  await android.waitForFunction(() => typeof window.releaseRead === 'function')
+  await android.waitForFunction(() => /正在读取/.test(document.querySelector('.open-progress')?.textContent || ''))
+  await android.evaluate(() => window.releaseRead())
+  await android.waitForSelector('.paper')
+  await android.waitForSelector('.open-progress', { state: 'detached' })
+  await android.click('.tab-home')
+  await android.waitForSelector('.home')
+  await android.evaluate(() => { window.holdRead = false })
+  await android.evaluate(() => {
+    window.seenHint = ''
+    const obs = new MutationObserver(() => {
+      const text = document.querySelector('.open-progress')?.textContent || ''
+      if (text) window.seenHint = text
+    })
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true })
+  })
+  await android.click('.file-open:has-text("手机文档")')
+  await android.waitForSelector('.paper')
+  await android.waitForFunction(() => /手机文档/.test(window.seenHint || ''))
+  await android.waitForSelector('.open-progress', { state: 'detached' })
+  await android.click('.tab-home')
+  await android.evaluate(() => { window.holdRead = false })
+  const badPick = android.waitForEvent('filechooser')
+  await android.click('[data-open="office"]')
+  const failedOpen = android.waitForEvent('dialog')
+  await (await badPick).setFiles({ name: '损坏.docx', buffer: Buffer.from('not-a-docx'), mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' })
+  const androidFail = await failedOpen
+  assert.match(androidFail.message(), /无法打开文件/)
+  await androidFail.accept()
+  await android.waitForSelector('.open-progress', { state: 'detached' })
+  console.log('✓ Android open progress: shown for picker and recent files, dismissed when ready or failed')
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()
