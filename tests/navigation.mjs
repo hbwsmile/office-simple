@@ -224,7 +224,123 @@ try {
   await desktop.waitForSelector('.pdf-stage')
   await desktop.evaluate(() => window.reopen('C:\\阅读.docx'))
   await desktop.locator('.paper').getByText('应写回原始文档').waitFor()
+  assert.equal(await desktop.locator('.open-progress').count(), 0)
   console.log('✓ Desktop IPC contract: open multiple files, reactivate tab and reopen written DOCX')
+
+  const slow = await newPage()
+  await slow.addInitScript(({ docx }) => {
+    const files = new Map()
+    const disk = new Map([['C:\\慢读.docx', docx]])
+    window.__TAURI_INTERNALS__ = {
+      transformCallback(handler) {
+        window.reopen = path => handler({ payload: [path] })
+        return 1
+      },
+      invoke: async (cmd, args) => {
+        switch (cmd) {
+          case 'plugin:event|listen': return 1
+          case 'take_opened_files': return []
+          case 'read_disk_file': {
+            window.reading = args.path
+            if (window.holdRead) await new Promise(resolve => { window.releaseRead = resolve })
+            if (!disk.has(args.path)) throw new Error('找不到要打开的文件')
+            return { path: args.path, name: args.path.slice(3), bytes: disk.get(args.path) }
+          }
+          case 'write_disk_file': disk.set(args.path, args.bytes); return
+          case 'storage_dir': return 'C:\\青简'
+          case 'save_file': files.set(args.file.id, structuredClone(args.file)); return
+          case 'list_files': return structuredClone([...files.values()])
+          case 'get_file': return structuredClone(files.get(args.id))
+          default: throw new Error(`Unexpected desktop command: ${cmd}`)
+        }
+      },
+    }
+  }, { docx: [...word] })
+  await slow.goto(url)
+  await slow.waitForSelector('.home')
+  await slow.evaluate(() => { window.holdRead = true })
+  await slow.evaluate(() => window.reopen('C:\\慢读.docx'))
+  await slow.waitForSelector('.open-progress')
+  assert.match(await slow.textContent('.open-progress'), /正在打开文件/)
+  assert.match(await slow.textContent('.open-progress'), /慢读\.docx/)
+  await slow.waitForFunction(() => typeof window.releaseRead === 'function')
+  await slow.waitForFunction(() => /正在读取/.test(document.querySelector('.open-progress')?.textContent || ''))
+  await slow.evaluate(() => window.releaseRead())
+  await slow.waitForSelector('.paper')
+  await slow.waitForSelector('.open-progress', { state: 'detached' })
+  await slow.evaluate(() => { window.holdRead = false })
+  const failed = slow.waitForEvent('dialog')
+  await slow.evaluate(() => window.reopen('C:\\缺失.docx'))
+  const failDialog = await failed
+  assert.match(failDialog.message(), /找不到要打开的文件/)
+  await failDialog.accept()
+  await slow.waitForSelector('.open-progress', { state: 'detached' })
+  await slow.locator('.paper').waitFor()
+  console.log('✓ Desktop open progress: shown while reading, dismissed when ready or failed')
+
+  const android = await newPage({ userAgent: 'Mozilla/5.0 (Linux; Android 15)' })
+  await android.addInitScript(() => {
+    const files = new Map()
+    window.__TAURI_INTERNALS__ = {
+      invoke: async (cmd, args) => {
+        if (cmd === 'list_files') return structuredClone([...files.values()])
+        if (cmd === 'get_file') {
+          if (window.holdRead) await new Promise(resolve => { window.releaseRead = resolve })
+          return structuredClone(files.get(args.id))
+        }
+        if (cmd === 'save_file') {
+          files.set(args.file.id, structuredClone(args.file))
+          return
+        }
+        throw new Error(`Unexpected command: ${cmd}`)
+      },
+    }
+    const read = File.prototype.arrayBuffer
+    File.prototype.arrayBuffer = async function () {
+      if (window.holdRead) await new Promise(resolve => { window.releaseRead = resolve })
+      return read.call(this)
+    }
+  })
+  await android.goto(url)
+  await android.waitForSelector('.home')
+  await android.evaluate(() => { window.holdRead = true })
+  const picking = android.waitForEvent('filechooser')
+  await android.click('[data-open="office"]')
+  await (await picking).setFiles({ name: '手机文档.docx', buffer: word, mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' })
+  await android.waitForSelector('.open-progress')
+  assert.match(await android.textContent('.open-progress'), /正在打开文件/)
+  assert.match(await android.textContent('.open-progress'), /手机文档\.docx/)
+  await android.waitForFunction(() => typeof window.releaseRead === 'function')
+  await android.waitForFunction(() => /正在读取/.test(document.querySelector('.open-progress')?.textContent || ''))
+  await android.evaluate(() => window.releaseRead())
+  await android.waitForSelector('.paper')
+  await android.waitForSelector('.open-progress', { state: 'detached' })
+  await android.click('.tab-home')
+  await android.waitForSelector('.home')
+  await android.evaluate(() => { window.holdRead = false })
+  await android.evaluate(() => {
+    window.seenHint = ''
+    const obs = new MutationObserver(() => {
+      const text = document.querySelector('.open-progress')?.textContent || ''
+      if (text) window.seenHint = text
+    })
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true })
+  })
+  await android.click('.file-open:has-text("手机文档")')
+  await android.waitForSelector('.paper')
+  await android.waitForFunction(() => /手机文档/.test(window.seenHint || ''))
+  await android.waitForSelector('.open-progress', { state: 'detached' })
+  await android.click('.tab-home')
+  await android.evaluate(() => { window.holdRead = false })
+  const badPick = android.waitForEvent('filechooser')
+  await android.click('[data-open="office"]')
+  const failedOpen = android.waitForEvent('dialog')
+  await (await badPick).setFiles({ name: '损坏.docx', buffer: Buffer.from('not-a-docx'), mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' })
+  const androidFail = await failedOpen
+  assert.match(androidFail.message(), /无法打开文件/)
+  await androidFail.accept()
+  await android.waitForSelector('.open-progress', { state: 'detached' })
+  console.log('✓ Android open progress: shown for picker and recent files, dismissed when ready or failed')
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

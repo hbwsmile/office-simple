@@ -99,5 +99,9 @@ export function startApp(root: HTMLElement): void {
       if (document.hidden) void flush()
     })
   }
-  void route().then(() => bindOpenedFiles(navigate, tabs.idForPath))
+  const boot = route()
+  void bindOpenedFiles(async (target) => {
+    await boot
+    return navigate(target)
+  }, tabs.idForPath)
 }
