@@ -1,6 +1,6 @@
 [package]
 name = "qingjian"
-version = "1.0.1"
+version = "1.0.3"
 description = "青简桌面版"
 authors = ["青简"]
 license = ""
