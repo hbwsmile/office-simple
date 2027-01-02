@@ -1,5 +1,6 @@
 import { sourcePathLabel } from './desktop.ts'
 import { editorSave, type EditorHost } from './editor-save.ts'
+import { t } from './i18n.ts'
 import { addrOf, colLabel, evaluateWorkbook } from './formula.ts'
 import { downloadBlob, pickFile } from './ids.ts'
 import { exportXlsx, importXlsx } from './io.ts'
@@ -13,31 +14,31 @@ export function renderSheet(root: HTMLElement, host: EditorHost): () => void {
   root.innerHTML = `
     <div class="editor-shell">
       <header class="topbar">
-        <button class="ghost" data-act="back">返回</button>
+        <button class="ghost" data-act="back">${t('editor.back')}</button>
         <input class="title-input" value="${file.title.replaceAll('"', '&quot;')}" />
-        <span class="save-state" data-save>已保存</span>
+        <span class="save-state" data-save>${t('editor.saved')}</span>
         <span class="save-path" data-path></span>
         <div class="spacer"></div>
-        <button class="ghost" data-act="import">导入 .xlsx</button>
-        <button class="ghost" data-act="export">导出 .xlsx</button>
-        <button class="primary" data-act="save">保存</button>
+        <button class="ghost" data-act="import">${t('editor.importXlsx')}</button>
+        <button class="ghost" data-act="export">${t('editor.exportXlsx')}</button>
+        <button class="primary" data-act="save">${t('editor.save')}</button>
       </header>
       <div class="toolbar">
-        <button data-fmt="bold"><b>加粗</b></button>
-        <button data-fmt="italic"><i>斜体</i></button>
-        <button data-fmt="underline"><u>下划线</u></button>
+        <button data-fmt="bold"><b>${t('editor.bold')}</b></button>
+        <button data-fmt="italic"><i>${t('editor.italic')}</i></button>
+        <button data-fmt="underline"><u>${t('editor.underline')}</u></button>
         <span class="sep"></span>
-        <button data-align="left">左对齐</button>
-        <button data-align="center">居中</button>
-        <button data-align="right">右对齐</button>
+        <button data-align="left">${t('editor.alignLeft')}</button>
+        <button data-align="center">${t('editor.alignCenter')}</button>
+        <button data-align="right">${t('editor.alignRight')}</button>
         <span class="sep"></span>
-        <label class="color-lab">填充 <input type="color" data-fill value="#f4efe4" /></label>
-        <label class="color-lab">文字 <input type="color" data-color value="#1e3d36" /></label>
-        <button data-act="clear">清除格式</button>
+        <label class="color-lab">${t('editor.fill')} <input type="color" data-fill value="#f4efe4" /></label>
+        <label class="color-lab">${t('editor.fontColor')} <input type="color" data-color value="#1e3d36" /></label>
+        <button data-act="clear">${t('editor.clearFormat')}</button>
       </div>
       <div class="formula-bar">
         <span class="cell-ref" data-ref>A1</span>
-        <input data-formula enterkeyhint="next" autocomplete="off" placeholder="输入内容或公式，例如 =SUM(A1:A3)" />
+        <input data-formula enterkeyhint="next" autocomplete="off" placeholder="${t('editor.formulaPlaceholder')}" />
       </div>
       <div class="grid-wrap" data-grid></div>
     </div>
@@ -54,7 +55,7 @@ export function renderSheet(root: HTMLElement, host: EditorHost): () => void {
   let sel = { col: 0, row: 0 }
   let editing = false
   const { persist, schedule } = editorSave(host, saveState, () => {
-    file.title = titleInput.value.trim() || '未命名表格'
+    file.title = titleInput.value.trim() || t('untitled.sheet')
     file.sheet = doc
   })
 

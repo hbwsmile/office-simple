@@ -1,3 +1,4 @@
+import { t } from './i18n.ts'
 import type { OfficeFile } from './types.ts'
 
 type ViewerHost = {
@@ -9,22 +10,22 @@ export function renderImage(root: HTMLElement, host: ViewerHost): () => void {
   const file = host.file
   root.innerHTML = `
     <div class="editor-shell viewer-shell">
-      <header class="topbar">
-        <button class="ghost" data-act="back">返回</button>
+      <header class="topbar" data-readonly="${t('viewer.readOnly')}">
+        <button class="ghost" data-act="back">${t('editor.back')}</button>
         <strong class="viewer-title"></strong>
         <span class="save-path" data-path></span>
         <div class="spacer"></div>
-        <span class="viewer-note">仅查看，不能编辑图片</span>
+        <span class="viewer-note">${t('viewer.imageNote')}</span>
       </header>
       <div class="toolbar">
-        <button data-act="zoom-out">缩小</button>
-        <button data-act="zoom-in">放大</button>
-        <button data-act="fit">适应窗口</button>
-        <button data-act="actual">实际大小</button>
+        <button data-act="zoom-out">${t('viewer.zoomOut')}</button>
+        <button data-act="zoom-in">${t('viewer.zoomIn')}</button>
+        <button data-act="fit">${t('viewer.fitWindow')}</button>
+        <button data-act="actual">${t('viewer.actualSize')}</button>
         <span class="page-label" data-zoom>100%</span>
       </div>
       <div class="viewer-stage image-stage" data-stage>
-        <p class="empty" data-status>正在打开图片…</p>
+        <p class="empty" data-status>${t('viewer.openingImage')}</p>
         <img data-image alt="" draggable="false" hidden />
       </div>
     </div>
@@ -32,7 +33,7 @@ export function renderImage(root: HTMLElement, host: ViewerHost): () => void {
 
   root.querySelector('.viewer-title')!.textContent = file.title
   const pathEl = root.querySelector<HTMLElement>('[data-path]')!
-  pathEl.textContent = file.sourcePath ? `来源：${file.sourcePath}` : ''
+  pathEl.textContent = file.sourcePath ? t('viewer.source', { path: file.sourcePath }) : ''
 
   const image = root.querySelector<HTMLImageElement>('[data-image]')!
   const status = root.querySelector<HTMLElement>('[data-status]')!
@@ -135,7 +136,7 @@ export function renderImage(root: HTMLElement, host: ViewerHost): () => void {
 
   const dataUrl = file.viewer?.dataUrl
   if (!dataUrl) {
-    status.textContent = '找不到图片内容'
+    status.textContent = t('viewer.imageMissing')
   } else {
     image.onload = () => {
       status.hidden = true
@@ -148,7 +149,7 @@ export function renderImage(root: HTMLElement, host: ViewerHost): () => void {
     }
     image.onerror = () => {
       status.hidden = false
-      status.textContent = '无法打开这张图片'
+      status.textContent = t('viewer.imageFailed')
       image.hidden = true
     }
     image.src = dataUrl

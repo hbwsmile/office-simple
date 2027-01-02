@@ -1,13 +1,24 @@
 import { createFile, deleteFile, desktopStorageDir, listFiles } from './db.ts'
 import { desktopInvoke, isAndroidApp, isDesktopApp } from './desktop.ts'
 import { formatTime, pickFile } from './ids.ts'
+import {
+  bindChromeControls,
+  chromeControlsHtml,
+  formatAssocResult,
+  kindLabel,
+  localizeError,
+  t,
+  type Lang,
+} from './i18n.ts'
 import { createTextFromBrowserFile, createViewerFromBrowserFile } from './media.ts'
 import { importOfficeFile, runWithOpenHint } from './open-disk.ts'
-import { KIND_LABEL, TEXT_FORMATS, type FileKind, type OfficeFile } from './types.ts'
+import { TEXT_FORMATS, type FileKind, type OfficeFile } from './types.ts'
 
 type HomeHost = {
   onOpen: (file: OfficeFile) => void | Promise<void>
   onDelete: (id: string) => void
+  onAbout: () => void
+  onLang: (lang: Lang) => void
 }
 
 const TEXT_ACCEPT = TEXT_FORMATS.map((ext) => `.${ext}`).join(',') + ',text/plain,text/markdown,application/json,application/xml,text/csv'
@@ -31,76 +42,81 @@ export async function renderHome(root: HTMLElement, host: HomeHost): Promise<voi
   const files = await listFiles()
   const desktop = isDesktopApp()
   const storage = desktop ? await desktopStorageDir() : null
+  const intro = desktop ? t('home.intro.desktop') : isAndroidApp() ? t('home.intro.android') : t('home.intro.web')
+  const storageHint = isAndroidApp() ? t('home.storage.android') : desktop ? t('home.storage.desktop') : t('home.storage.web')
   root.innerHTML = `
     <div class="home">
       <header class="home-hero">
         <div class="brand-lockup">
-          <span class="brand-mark">简</span>
+          <span class="brand-mark">${t('app.name').slice(0, 1)}</span>
           <div>
-            <h1>青简</h1>
-            <p class="intro">${desktop ? '写文档、做表格、编演示，也可查看 PDF 和图片，并编辑文本文件。文件保存在这台电脑上，关闭后再打开仍在。也可双击 .docx、.xlsx、.pptx、.pdf、图片、文本或 .qj 文件打开。' : isAndroidApp() ? '文件自动保存在本机应用内。导出副本可保存到其他位置。' : '写文档、做表格、编演示，也可查看 PDF 和图片，并编辑文本文件。文件保存在这台浏览器里，刷新后仍在。'}</p>
-            <p class="phone-storage">${isAndroidApp() ? '自动保存在本机应用内' : desktop ? '自动保存在本机' : '自动保存在此浏览器'}</p>
-            ${storage ? `<p class="storage-path">本机目录：${storage}</p>` : ''}
+            <h1>${t('app.name')}</h1>
+            <p class="intro">${intro}</p>
+            <p class="phone-storage">${storageHint}</p>
+            ${storage ? `<p class="storage-path">${t('home.storagePath', { path: storage })}</p>` : ''}
           </div>
         </div>
+        ${chromeControlsHtml()}
       </header>
       <section class="create-row">
         <button class="create-card writer" data-new="writer">
           ${icon('writer')}
-          <strong>新建文档</strong>
-          <span>标题、正文、列表、表格与图片</span>
+          <strong>${t('home.newWriter')}</strong>
+          <span>${t('home.newWriterHint')}</span>
         </button>
         <button class="create-card sheet" data-new="sheet">
           ${icon('sheet')}
-          <strong>新建表格</strong>
-          <span>单元格、格式与常用公式</span>
+          <strong>${t('home.newSheet')}</strong>
+          <span>${t('home.newSheetHint')}</span>
         </button>
         <button class="create-card slides" data-new="slides">
           ${icon('slides')}
-          <strong>新建演示</strong>
-          <span>幻灯片、文本框、形状与放映</span>
+          <strong>${t('home.newSlides')}</strong>
+          <span>${t('home.newSlidesHint')}</span>
         </button>
       </section>
       <section class="open-row">
         <button class="create-card pdf" data-open="pdf">
           ${icon('pdf')}
-          <strong>打开 PDF</strong>
-          <span>向下滚动查看，可缩放</span>
+          <strong>${t('home.openPdf')}</strong>
+          <span>${t('home.openPdfHint')}</span>
         </button>
         <button class="create-card image" data-open="image">
           ${icon('image')}
-          <strong>打开图片</strong>
-          <span>PNG、JPG、GIF、WebP、BMP</span>
+          <strong>${t('home.openImage')}</strong>
+          <span>${t('home.openImageHint')}</span>
         </button>
         <button class="create-card text" data-open="text">
           ${icon('text')}
-          <strong>打开文本</strong>
-          <span>MD、TXT、LOG、CSV、JSON 等</span>
+          <strong>${t('home.openText')}</strong>
+          <span>${t('home.openTextHint')}</span>
         </button>
       </section>
       <button class="open-office" data-open="office">
-        ${icon('office')} 打开 Office 文件 <span>DOCX · XLSX · PPTX</span>
+        ${icon('office')} ${t('home.openOffice')} <span>DOCX · XLSX · PPTX</span>
       </button>
       ${desktop ? `
       <section class="default-assoc">
         <button class="set-default-assoc" data-set-default type="button">
-          <strong>设为默认打开方式</strong>
-          <span>注册青简支持的全部格式，并在 Windows 允许时设为默认打开</span>
+          <strong>${t('home.setDefault')}</strong>
+          <span>${t('home.setDefaultHint')}</span>
         </button>
         <p class="assoc-result" data-assoc-result hidden></p>
       </section>` : ''}
       <section class="recent">
         <div class="recent-head">
-          <h2>最近文件</h2>
-          <span>${files.length} 个</span>
+          <h2>${t('home.recent')}</h2>
+          <span>${t('home.fileCount', { count: files.length })}</span>
         </div>
         <div class="file-list" data-list></div>
       </section>
     </div>
   `
 
+  bindChromeControls(root, { onAbout: host.onAbout, onLang: host.onLang })
+
   const list = root.querySelector<HTMLElement>('[data-list]')!
-  const emptyList = '<p class="empty">还没有文件。新建或打开文件后，就能在这里继续编辑或查看。</p>'
+  const emptyList = `<p class="empty">${t('home.empty')}</p>`
   if (!files.length) list.innerHTML = emptyList
   else {
     const count = root.querySelector('.recent-head span')!
@@ -109,11 +125,11 @@ export async function renderHome(root: HTMLElement, host: HomeHost): Promise<voi
       row.className = 'file-row'
       row.innerHTML = `
         <button class="file-open">
-          <span class="kind ${file.kind}">${KIND_LABEL[file.kind]}</span>
+          <span class="kind ${file.kind}">${kindLabel(file.kind)}</span>
           <span class="file-title"></span>
           <span class="file-time">${formatTime(file.updatedAt)}</span>
         </button>
-        <button class="ghost danger" data-del="${file.id}">删除</button>
+        <button class="ghost danger" data-del="${file.id}">${t('home.delete')}</button>
       `
       row.querySelector('.file-title')!.textContent = file.title
       row.querySelector('.file-open')!.addEventListener('click', () => {
@@ -121,11 +137,11 @@ export async function renderHome(root: HTMLElement, host: HomeHost): Promise<voi
       })
       row.querySelector('[data-del]')!.addEventListener('click', async (ev) => {
         ev.stopPropagation()
-        if (!confirm(`删除「${file.title}」？此操作不能撤销。`)) return
+        if (!confirm(t('home.deleteConfirm', { title: file.title }))) return
         await deleteFile(file.id)
         host.onDelete(file.id)
         row.remove()
-        count.textContent = `${list.childElementCount} 个`
+        count.textContent = t('home.fileCount', { count: list.childElementCount })
         if (!list.childElementCount) list.innerHTML = emptyList
       })
       list.append(row)
@@ -145,7 +161,7 @@ export async function renderHome(root: HTMLElement, host: HomeHost): Promise<voi
       return
     }
     await runWithOpenHint(name, async (setDetail) => {
-      setDetail(`正在加载「${name}」…`)
+      setDetail(t('open.loading', { name }))
       await work()
     })
   }
@@ -156,9 +172,9 @@ export async function renderHome(root: HTMLElement, host: HomeHost): Promise<voi
       return
     }
     await runWithOpenHint(picked.name, async (setDetail) => {
-      setDetail(`正在读取「${picked.name}」…`)
+      setDetail(t('open.reading', { name: picked.name }))
       const file = await load()
-      setDetail(`正在加载「${picked.name}」…`)
+      setDetail(t('open.loading', { name: picked.name }))
       await host.onOpen(file)
     })
   }
@@ -169,7 +185,7 @@ export async function renderHome(root: HTMLElement, host: HomeHost): Promise<voi
     if (!assocResult) return
     setDefault.disabled = true
     assocResult.hidden = false
-    assocResult.textContent = '正在注册文件关联…'
+    assocResult.textContent = t('home.assocWorking')
     try {
       const result = await desktopInvoke<{
         becameDefault: string[]
@@ -177,9 +193,9 @@ export async function renderHome(root: HTMLElement, host: HomeHost): Promise<voi
         openedSettings: boolean
         message: string
       }>('set_default_associations')
-      assocResult.textContent = result.message
+      assocResult.textContent = formatAssocResult(result)
     } catch (err) {
-      assocResult.textContent = err instanceof Error ? err.message : '无法设置默认打开方式'
+      assocResult.textContent = err instanceof Error ? localizeError(err.message) : t('home.assocFailed')
     } finally {
       setDefault.disabled = false
     }
@@ -192,7 +208,7 @@ export async function renderHome(root: HTMLElement, host: HomeHost): Promise<voi
       await openPickedFile(picked, async () => importOfficeFile(picked.name, await picked.arrayBuffer()))
     } catch (err) {
       console.error(err)
-      alert('无法打开文件，请选择有效的 DOCX、XLSX 或 PPTX 文件。')
+      alert(t('home.openOfficeFailed'))
     }
   })
 
@@ -209,7 +225,7 @@ export async function renderHome(root: HTMLElement, host: HomeHost): Promise<voi
     try {
       await openPickedFile(picked, () => kind === 'text' ? createTextFromBrowserFile(picked) : createViewerFromBrowserFile(picked))
     } catch (err) {
-      alert(err instanceof Error ? err.message : '无法打开文件')
+      alert(err instanceof Error ? localizeError(err.message) : t('home.openFailed'))
     }
   })
 }

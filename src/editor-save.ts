@@ -1,4 +1,5 @@
 import { saveFile } from './db.ts'
+import { t } from './i18n.ts'
 import type { OfficeFile } from './types.ts'
 
 export type EditorHost = {
@@ -20,17 +21,17 @@ export function editorSave(host: EditorHost, state: HTMLElement, readEditor: () 
       while (dirty) {
         window.clearTimeout(timer)
         dirty = false
-        state.textContent = '保存中…'
+        state.textContent = t('editor.saving')
         readEditor()
         await saveFile(host.file)
         host.onChange(host.file)
       }
-      state.textContent = '已保存'
+      state.textContent = t('editor.saved')
       return true
     } catch (error) {
       console.error(error)
       dirty = true
-      state.textContent = '保存失败'
+      state.textContent = t('editor.saveFailed')
       return false
     } finally {
       pending = undefined
@@ -49,7 +50,7 @@ export function editorSave(host: EditorHost, state: HTMLElement, readEditor: () 
   }
   const schedule = () => {
     dirty = true
-    state.textContent = '未保存'
+    state.textContent = t('editor.unsaved')
     window.clearTimeout(timer)
     timer = window.setTimeout(flush, 400)
   }

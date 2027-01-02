@@ -11,6 +11,8 @@
   display: flex; flex: none; align-items: stretch; border-bottom: 1px solid var(--line);
   background: #eae3d5; padding: 4px 8px 0; gap: 6px;
 }
+.document-tabs .chrome-controls { margin-left: auto; align-self: center; padding-bottom: 4px; }
+.document-tabs .chrome-about { min-height: 32px; }
 .document-tabs button, #document-outline button:not(.ghost) {
   border: 0; color: var(--ink-soft); background: transparent;
 }
@@ -82,10 +84,12 @@
 }
 
 @media (max-width: 800px), (max-width: 1024px) and (pointer: coarse) {
-  .document-tabs:not([hidden]) { padding: 2px 4px 0; gap: 2px; }
+  .document-tabs:not([hidden]) { padding: 2px 4px 0; gap: 2px; flex-wrap: wrap; }
+  .document-tabs .chrome-controls { width: 100%; justify-content: flex-end; margin-left: 0; }
   .tab-home, .tab-open { min-height: 44px; padding-inline: 8px; gap: 5px; }
   .tab-open { padding-right: 0; }
   .tab-close, #document-outline header button { width: 44px; height: 44px; }
+  .document-tabs .lang-switch button, .document-tabs .chrome-about { min-height: 44px; }
   .outline-shade { position: absolute; z-index: 2; inset: 0; background: #1e3d3644; }
   #document-outline:not([hidden]) {
     position: absolute; z-index: 3; inset: 0 auto 0 0; width: min(86%, 320px); box-shadow: var(--shadow);

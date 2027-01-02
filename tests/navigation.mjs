@@ -11,6 +11,7 @@ const phone = { viewport: { width: 320, height: 568 }, hasTouch: true, isMobile:
 const errors = []
 async function newPage(options) {
   const page = await browser.newPage({ locale: 'zh-CN', ...options })
+  await page.addInitScript(() => localStorage.setItem('qingjian.uiLang', 'zh'))
   page.on('pageerror', error => errors.push(error))
   page.setDefaultTimeout(8000)
   return page
@@ -341,6 +342,23 @@ try {
   await androidFail.accept()
   await android.waitForSelector('.open-progress', { state: 'detached' })
   console.log('✓ Android open progress: shown for picker and recent files, dismissed when ready or failed')
+
+  const english = await browser.newPage({ viewport: { width: 1280, height: 840 } })
+  english.on('pageerror', error => errors.push(error))
+  await english.goto(url)
+  await english.waitForSelector('.home')
+  assert.equal(await english.textContent('h1'), 'Qingjian')
+  assert.equal(await english.getAttribute('.lang-switch [data-lang="en"]', 'aria-pressed'), 'true')
+  await english.click('.home [data-open-about]')
+  await english.waitForSelector('.about-view')
+  assert.equal(await english.textContent('[data-about-name]'), 'Qingjian')
+  assert.match(await english.textContent('[data-about-version]'), /^\d+\.\d+\.\d+$/)
+  await english.click('[data-lang="zh"]')
+  await english.waitForSelector('.home, .about-view')
+  await english.waitForFunction(() => document.documentElement.lang === 'zh-CN')
+  assert.equal(await english.evaluate(() => localStorage.getItem('qingjian.uiLang')), 'zh')
+  await english.close()
+  console.log('✓ English default, About version, and Chinese switch')
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

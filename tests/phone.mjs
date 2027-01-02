@@ -8,6 +8,7 @@ const url = server.resolvedUrls.local[0]
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH })
 const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'zh-CN', timezoneId: 'Asia/Shanghai', deviceScaleFactor: 2 }
 const page = await browser.newPage(phone)
+await page.addInitScript(() => localStorage.setItem('qingjian.uiLang', 'zh'))
 page.setDefaultTimeout(8000)
 const errors = []
 page.on('pageerror', error => {

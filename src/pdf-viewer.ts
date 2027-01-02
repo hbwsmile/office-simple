@@ -1,6 +1,7 @@
 import type { PDFDocumentLoadingTask, PDFDocumentProxy, RenderTask } from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'
 import type { ReadingPosition } from './document-tabs.ts'
+import { t } from './i18n.ts'
 import { dataUrlToBytes } from './media.ts'
 import { createOutline } from './outline.ts'
 import type { OfficeFile } from './types.ts'
@@ -14,22 +15,22 @@ export function renderPdf(root: HTMLElement, host: ViewerHost, position: Reading
   const file = host.file
   root.innerHTML = `
     <div class="editor-shell viewer-shell">
-      <header class="topbar">
-        <button class="ghost" data-act="back">返回</button>
+      <header class="topbar" data-readonly="${t('viewer.readOnly')}">
+        <button class="ghost" data-act="back">${t('editor.back')}</button>
         <strong class="viewer-title"></strong>
         <span class="save-path" data-path></span>
         <div class="spacer"></div>
-        <span class="viewer-note">仅查看，不能编辑 PDF</span>
+        <span class="viewer-note">${t('viewer.pdfNote')}</span>
       </header>
       <div class="toolbar">
-        <span class="page-label" data-page>共 0 页</span>
+        <span class="page-label" data-page>${t('viewer.pageCount', { count: 0 })}</span>
         <span class="sep"></span>
-        <button data-act="zoom-out">缩小</button>
-        <button data-act="zoom-in">放大</button>
-        <button data-act="fit">适应宽度</button>
+        <button data-act="zoom-out">${t('viewer.zoomOut')}</button>
+        <button data-act="zoom-in">${t('viewer.zoomIn')}</button>
+        <button data-act="fit">${t('viewer.fitWidth')}</button>
       </div>
       <div class="viewer-stage pdf-stage" data-stage>
-        <p class="empty" data-status>正在打开 PDF…</p>
+        <p class="empty" data-status>${t('viewer.openingPdf')}</p>
         <div class="pdf-pages" data-pages hidden></div>
       </div>
     </div>
@@ -37,14 +38,14 @@ export function renderPdf(root: HTMLElement, host: ViewerHost, position: Reading
 
   root.querySelector('.viewer-title')!.textContent = file.title
   const pathEl = root.querySelector<HTMLElement>('[data-path]')!
-  pathEl.textContent = file.sourcePath ? `来源：${file.sourcePath}` : ''
+  pathEl.textContent = file.sourcePath ? t('viewer.source', { path: file.sourcePath }) : ''
 
   const pages = root.querySelector<HTMLElement>('[data-pages]')!
   const status = root.querySelector<HTMLElement>('[data-status]')!
   const pageLabel = root.querySelector<HTMLElement>('[data-page]')!
   const stage = root.querySelector<HTMLElement>('[data-stage]')!
   const outline = createOutline(root, stage, position)
-  outline.hint('正在读取书签…')
+  outline.hint(t('viewer.readingBookmarks'))
 
   let pdf: PDFDocumentProxy | null = null
   let loading: PDFDocumentLoadingTask | null = null
@@ -62,13 +63,13 @@ export function renderPdf(root: HTMLElement, host: ViewerHost, position: Reading
     const id = ++jumpId
     try {
       const dest = typeof target === 'string' ? await doc.getDestination(target) : target
-      if (!dest) throw new Error('找不到书签')
+      if (!dest) throw new Error(t('viewer.bookmarkMissing'))
       const [ref, mode, x, y] = dest
       const index = typeof ref === 'number' ? ref : await doc.getPageIndex(ref)
       const page = await doc.getPage(index + 1)
       if (closed || id !== jumpId) return false
       const canvas = pages.children[index]
-      if (!canvas) throw new Error('找不到页面')
+      if (!canvas) throw new Error(t('viewer.pageMissing'))
       // Convert PDF coordinates (origin usually bottom-left) to the displayed
       // page, including rotation and crop. Keep the user's current zoom.
       const view = page.getViewport({ scale: 1 })
@@ -84,7 +85,7 @@ export function renderPdf(root: HTMLElement, host: ViewerHost, position: Reading
       outline.hint(outlineHint)
       return true
     } catch {
-      if (!closed && id === jumpId) outline.hint('无法定位此书签，请输入页码跳转。')
+      if (!closed && id === jumpId) outline.hint(t('viewer.bookmarkJumpFailed'))
       return false
     }
   }
@@ -92,8 +93,8 @@ export function renderPdf(root: HTMLElement, host: ViewerHost, position: Reading
   const loadOutline = async (doc: PDFDocumentProxy) => {
     const form = document.createElement('form')
     form.className = 'outline-page'
-    form.innerHTML = `<input aria-label="页码" type="number" inputmode="numeric" required min="1" max="${doc.numPages}"
-      placeholder="页码"><span>/ ${doc.numPages} 页</span><button class="ghost">跳转</button>`
+    form.innerHTML = `<input aria-label="${t('outline.page')}" type="number" inputmode="numeric" required min="1" max="${doc.numPages}"
+      placeholder="${t('outline.page')}"><span>${t('outline.pages', { count: doc.numPages })}</span><button class="ghost">${t('outline.jump')}</button>`
     outline.list.before(form)
     form.onsubmit = async event => {
       event.preventDefault()
@@ -106,14 +107,14 @@ export function renderPdf(root: HTMLElement, host: ViewerHost, position: Reading
       const append = (items: Bookmarks, depth: number) => {
         for (const item of items) {
           const dest = item.dest
-          outline.add(item.title.trim() || '未命名书签', depth, dest ? () => jumpTo(doc, dest) : undefined)
+          outline.add(item.title.trim() || t('viewer.untitledBookmark'), depth, dest ? () => jumpTo(doc, dest) : undefined)
           if (item.items?.length) append(item.items, depth + 1)
         }
       }
       if (bookmarks?.length) append(bookmarks, 0)
-      outlineHint = bookmarks?.length ? '' : '此 PDF 没有书签，可输入页码跳转。'
+      outlineHint = bookmarks?.length ? '' : t('viewer.noBookmarks')
     } catch {
-      outlineHint = '无法读取书签，可输入页码跳转。'
+      outlineHint = t('viewer.bookmarksFailed')
     }
     if (!closed) outline.hint(outlineHint)
   }
@@ -191,7 +192,7 @@ export function renderPdf(root: HTMLElement, host: ViewerHost, position: Reading
         const task = page.render({ canvas, viewport, transform })
         tasks.set(canvas, task)
         void task.promise.catch(err => {
-          if (tasks.get(canvas) === task && err.name !== 'RenderingCancelledException') setStatus('无法显示页面')
+          if (tasks.get(canvas) === task && err.name !== 'RenderingCancelledException') setStatus(t('viewer.pageFailed'))
         })
       }
     }, { root: stage, rootMargin: '75% 0px' })
@@ -206,7 +207,7 @@ export function renderPdf(root: HTMLElement, host: ViewerHost, position: Reading
     })
     status.hidden = true
     pages.hidden = false
-    pageLabel.textContent = `共 ${doc.numPages} 页`
+    pageLabel.textContent = t('viewer.pageCount', { count: doc.numPages })
     stage.scrollTop = scrollRatio * stage.scrollHeight
     if (firstDraw) {
       stage.scrollLeft = position.left ?? 0
@@ -222,14 +223,14 @@ export function renderPdf(root: HTMLElement, host: ViewerHost, position: Reading
 
   const redraw = () => {
     void draw().catch(() => {
-      if (!closed) setStatus('无法显示页面')
+      if (!closed) setStatus(t('viewer.pageFailed'))
     })
   }
 
   const load = async () => {
     const dataUrl = file.viewer?.dataUrl
     if (!dataUrl) {
-      setStatus('找不到 PDF 内容')
+      setStatus(t('viewer.pdfMissing'))
       return
     }
     try {
@@ -246,7 +247,7 @@ export function renderPdf(root: HTMLElement, host: ViewerHost, position: Reading
     } catch (err) {
       if (closed) return
       console.error(err)
-      setStatus('无法打开这个 PDF')
+      setStatus(t('viewer.pdfFailed'))
     }
   }
 

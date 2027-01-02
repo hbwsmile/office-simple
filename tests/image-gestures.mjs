@@ -12,6 +12,7 @@ const near = (actual, expected) => assert.ok(Math.abs(actual - expected) <= 1, `
 
 try {
   const page = await browser.newPage({ viewport: { width: 1800, height: 1400 } })
+  await page.addInitScript(() => localStorage.setItem('qingjian.uiLang', 'zh'))
   page.setDefaultTimeout(5000)
   const file = { name: 'photo.png', mimeType: 'image/png', buffer: await page.screenshot() }
   const open = async page => {

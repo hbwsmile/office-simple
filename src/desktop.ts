@@ -1,3 +1,5 @@
+import { t } from './i18n.ts'
+
 export function isNativeApp(): boolean {
   return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 }
@@ -21,5 +23,5 @@ export async function desktopListen<T>(event: string, handler: (payload: T) => v
 }
 
 export function sourcePathLabel(file: { sourcePath?: string }): string {
-  return file.sourcePath ? `保存到：${file.sourcePath}` : ''
+  return file.sourcePath ? t('viewer.saveTo', { path: file.sourcePath }) : ''
 }

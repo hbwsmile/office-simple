@@ -215,6 +215,24 @@ fn storage_dir(app: tauri::AppHandle) -> Result<String, String> {
   Ok(files_dir(&app)?.to_string_lossy().into_owned())
 }
 
+#[derive(serde::Serialize)]
+struct AppInfo {
+  name: String,
+  version: String,
+}
+
+#[tauri::command]
+fn app_info(app: tauri::AppHandle) -> AppInfo {
+  AppInfo {
+    name: app
+      .config()
+      .product_name
+      .clone()
+      .unwrap_or_else(|| "Qingjian".into()),
+    version: app.package_info().version.to_string(),
+  }
+}
+
 #[cfg(desktop)]
 #[tauri::command]
 fn take_opened_files(app: tauri::AppHandle) -> Result<Vec<String>, String> {
@@ -327,6 +345,7 @@ pub fn run() {
       save_file,
       delete_file,
       storage_dir,
+      app_info,
       #[cfg(target_os = "android")]
       export_document,
       #[cfg(desktop)]

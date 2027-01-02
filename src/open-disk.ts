@@ -1,5 +1,6 @@
 import { saveFile } from './db.ts'
 import { desktopInvoke, desktopListen, isDesktopApp } from './desktop.ts'
+import { localizeError, t } from './i18n.ts'
 import { now, uid } from './ids.ts'
 import { importDocx, importPptx, importXlsx } from './io.ts'
 import { createTextFile, createViewerFile, formatFromName, isImageFormat, isTextFormat, titleFromName } from './media.ts'
@@ -14,7 +15,7 @@ type DiskFile = {
 export async function openDiskPath(path: string): Promise<OfficeFile> {
   const disk = await desktopInvoke<DiskFile>('read_disk_file', { path })
   const format = formatFromName(disk.name)
-  if (!format) throw new Error('不支持打开这种文件')
+  if (!format) throw new Error(t('open.unsupported'))
   const stamp = now()
   if (format === 'qj') {
     const parsed = JSON.parse(new TextDecoder().decode(new Uint8Array(disk.bytes))) as OfficeFile
@@ -46,7 +47,7 @@ export async function openDiskPath(path: string): Promise<OfficeFile> {
 
 export async function importOfficeFile(name: string, buffer: ArrayBuffer, sourcePath?: string): Promise<OfficeFile> {
   const format = formatFromName(name)
-  if (format !== 'docx' && format !== 'xlsx' && format !== 'pptx') throw new Error('请选择 DOCX、XLSX 或 PPTX 文件')
+  if (format !== 'docx' && format !== 'xlsx' && format !== 'pptx') throw new Error(t('open.needOffice'))
   const kind = format === 'docx' ? 'writer' : format === 'xlsx' ? 'sheet' : 'slides'
   const stamp = now()
   const file: OfficeFile = {
@@ -87,7 +88,7 @@ function showOpenHint(detail: string): void {
     openHint.innerHTML = `
       <div class="open-progress-card">
         <span class="open-progress-spinner" aria-hidden="true"></span>
-        <strong>正在打开文件</strong>
+        <strong>${t('open.progress')}</strong>
         <p data-open-detail></p>
       </div>`
     document.body.append(openHint)
@@ -111,7 +112,7 @@ export async function runWithOpenHint<T>(
   name: string,
   work: (setDetail: (detail: string) => void) => Promise<T>,
 ): Promise<T> {
-  showOpenHint(`正在打开「${name}」，请稍候…`)
+  showOpenHint(t('open.opening', { name }))
   try {
     await paintOpenHint()
     return await work(updateOpenHint)
@@ -134,10 +135,10 @@ export async function bindOpenedFiles(
         opening.add(path)
         const name = diskFileName(path)
         if (!hinted) {
-          showOpenHint(`正在打开「${name}」，请稍候…`)
+          showOpenHint(t('open.opening', { name }))
           hinted = true
         } else {
-          updateOpenHint(`正在打开「${name}」，请稍候…`)
+          updateOpenHint(t('open.opening', { name }))
         }
         try {
           await paintOpenHint()
@@ -145,13 +146,13 @@ export async function bindOpenedFiles(
           // not import an older copy over a write that is still in progress.
           const existing = idForPath(path)
           if (existing) {
-            updateOpenHint(`正在切换到「${name}」…`)
+            updateOpenHint(t('open.switching', { name }))
             await onOpen(existing)
           } else {
-            updateOpenHint(`正在读取「${name}」…`)
+            updateOpenHint(t('open.reading', { name }))
             await paintOpenHint()
             const file = await openDiskPath(path)
-            updateOpenHint(`正在加载「${name}」…`)
+            updateOpenHint(t('open.loading', { name }))
             await paintOpenHint()
             await onOpen(file)
           }
@@ -161,7 +162,7 @@ export async function bindOpenedFiles(
             hideOpenHint()
             hinted = false
           }
-          alert(err instanceof Error ? err.message : '无法打开文件')
+          alert(err instanceof Error ? localizeError(err.message) : t('home.openFailed'))
         } finally {
           opening.delete(path)
         }

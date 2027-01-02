@@ -1,4 +1,5 @@
 import { desktopInvoke, isDesktopApp, isNativeApp } from './desktop.ts'
+import { t, untitledTitle } from './i18n.ts'
 import type { FileKind, OfficeFile, SheetDoc, SlidesDoc, WriterDoc } from './types.ts'
 import { now, uid } from './ids.ts'
 import { exportDocx, exportPptx, exportXlsx } from './io.ts'
@@ -52,7 +53,7 @@ export function emptySlides(): SlidesDoc {
             y: 12,
             w: 84,
             h: 16,
-            text: '单击此处添加标题',
+            text: t('slide.clickTitle'),
             fill: 'transparent',
             color: '#1e3d36',
             fontSize: 36,
@@ -66,7 +67,7 @@ export function emptySlides(): SlidesDoc {
             y: 30,
             w: 76,
             h: 10,
-            text: '单击此处添加副标题',
+            text: t('slide.clickSubtitle'),
             fill: 'transparent',
             color: '#4d635c',
             fontSize: 20,
@@ -171,12 +172,7 @@ export async function createFile(kind: FileKind, title?: string): Promise<Office
 }
 
 export function defaultTitle(kind: FileKind): string {
-  if (kind === 'writer') return '未命名文档'
-  if (kind === 'sheet') return '未命名表格'
-  if (kind === 'slides') return '未命名演示'
-  if (kind === 'pdf') return '未命名 PDF'
-  if (kind === 'text') return '未命名文本'
-  return '未命名图片'
+  return untitledTitle(kind)
 }
 
 export async function desktopStorageDir(): Promise<string | null> {
