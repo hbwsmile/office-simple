@@ -3,11 +3,11 @@ import { isAndroidApp, isDesktopApp } from './desktop.ts'
 import { formatTime, pickFile } from './ids.ts'
 import { createTextFromBrowserFile, createViewerFromBrowserFile } from './media.ts'
 import { userErrorMessage } from './errors.ts'
-import { importOfficeFile } from './open-disk.ts'
+import { importOfficeFile, runWithOpenHint } from './open-disk.ts'
 import { KIND_LABEL, TEXT_FORMATS, type FileKind, type OfficeFile } from './types.ts'
 
 type HomeHost = {
-  onOpen: (file: OfficeFile) => void
+  onOpen: (file: OfficeFile) => void | Promise<void>
   onDelete: (id: string) => void
 }
 
@@ -109,7 +109,9 @@ export async function renderHome(root: HTMLElement, host: HomeHost): Promise<voi
         <button class="ghost danger" data-del="${file.id}">删除</button>
       `
       row.querySelector('.file-title')!.textContent = file.title
-      row.querySelector('.file-open')!.addEventListener('click', () => host.onOpen(file))
+      row.querySelector('.file-open')!.addEventListener('click', () => {
+        void openHomeFile(file.title, () => host.onOpen(file))
+      })
       row.querySelector('[data-del]')!.addEventListener('click', async (ev) => {
         ev.stopPropagation()
         if (!confirm(`删除「${file.title}」？此操作不能撤销。`)) return
@@ -130,11 +132,35 @@ export async function renderHome(root: HTMLElement, host: HomeHost): Promise<voi
     host.onOpen(file)
   })
 
+  async function openHomeFile(name: string, work: () => void | Promise<void>): Promise<void> {
+    if (!isAndroidApp()) {
+      await work()
+      return
+    }
+    await runWithOpenHint(name, async (setDetail) => {
+      setDetail(`正在加载「${name}」…`)
+      await work()
+    })
+  }
+
+  async function openPickedFile(picked: File, load: () => Promise<OfficeFile>): Promise<void> {
+    if (!isAndroidApp()) {
+      host.onOpen(await load())
+      return
+    }
+    await runWithOpenHint(picked.name, async (setDetail) => {
+      setDetail(`正在读取「${picked.name}」…`)
+      const file = await load()
+      setDetail(`正在加载「${picked.name}」…`)
+      await host.onOpen(file)
+    })
+  }
+
   root.querySelector('[data-open="office"]')!.addEventListener('click', async () => {
     const picked = await pickFile(OFFICE_ACCEPT)
     if (!picked) return
     try {
-      host.onOpen(await importOfficeFile(picked.name, await picked.arrayBuffer()))
+      await openPickedFile(picked, async () => importOfficeFile(picked.name, await picked.arrayBuffer()))
     } catch (err) {
       console.error(err)
       alert(userErrorMessage(err, '无法打开文件，请选择有效的 DOCX、XLSX 或 PPTX 文件。'))
@@ -152,7 +178,7 @@ export async function renderHome(root: HTMLElement, host: HomeHost): Promise<voi
     const picked = await pickFile(accept)
     if (!picked) return
     try {
-      host.onOpen(kind === 'text' ? await createTextFromBrowserFile(picked) : await createViewerFromBrowserFile(picked))
+      await openPickedFile(picked, () => kind === 'text' ? createTextFromBrowserFile(picked) : createViewerFromBrowserFile(picked))
     } catch (err) {
       alert(userErrorMessage(err, '无法打开文件'))
     }
