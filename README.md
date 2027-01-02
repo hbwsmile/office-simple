@@ -2,6 +2,18 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
+**You came to fix a typo, not reset a password.**
+
+With Qingjian, open your document and start editing. Free. No sign-in. No ads.
+
+Qingjian runs locally on your device. Your documents stay on your device, and Qingjian does not upload them to the cloud. You stay in control of your files. The code is fully open source, with no backdoor, under the Apache License 2.0, so you can inspect it.
+
+Five minutes before your meeting, a revised quote lands in your inbox. Check the price in the PDF, adjust your budget, and update your slides. All without switching apps.
+
+Edit DOCX, XLSX, PPTX, and plain text files. View PDFs and images, too.
+
+[Download Qingjian and get straight to work.](https://github.com/hbwsmile/office-simple/releases/latest)
+
 Qingjian is a compact, simple, ad-free Chinese office suite. Write documents, calculate spreadsheets, make presentations, read PDFs, view images, and keep Markdown notes, all in one app. No sign-in is required, and it supports many common formats.
 
 ## Download for Windows · 1.0.4
