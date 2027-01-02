@@ -2388,7 +2388,7 @@ dependencies = [
 
 [[package]]
 name = "qingjian"
-version = "1.0.1"
+version = "1.0.4"
 dependencies = [
  "log",
  "serde",
