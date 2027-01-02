@@ -1,86 +1,88 @@
-# 青简 Qingjian
+# Qingjian 青简
 
-青简是一款小巧、简洁、无广告的中文办公套件。写文档、算表格、做演示，读 PDF、看图片、记 Markdown，都可以在一个应用里完成。无需登录，支持多种常用格式。
+**English** | [简体中文](README.zh-CN.md)
 
-## 下载 Windows 版 · 1.0.1
+Qingjian is a compact, simple, ad-free Chinese office suite. Write documents, calculate spreadsheets, make presentations, read PDFs, view images, and keep Markdown notes, all in one app. No sign-in is required, and it supports many common formats.
 
-适用于 **Windows x64**，以下两个安装包任选其一：
+## Download for Windows · 1.0.1
 
-- [下载 EXE 安装程序（推荐）](https://github.com/hbwsmile/office-simple/releases/download/v1.0.1/Qingjian_1.0.1_x64-setup.exe) · 双击运行，按向导安装。
-- [下载 MSI 安装包](https://github.com/hbwsmile/office-simple/releases/download/v1.0.1/Qingjian_1.0.1_x64_en-US.msi) · 适合使用 Windows Installer 部署。
+For **Windows x64**, choose either of these two installers:
 
-运行需要 **Microsoft Edge WebView2 运行时**。如果电脑上没有，请从 [微软官网下载 WebView2](https://developer.microsoft.com/microsoft-edge/webview2/#download-section)。本版修复了高 DPI 屏幕上 PDF 右侧内容可能被裁切的问题。
+- [Download the EXE installer (recommended)](https://github.com/hbwsmile/office-simple/releases/download/v1.0.1/Qingjian_1.0.1_x64-setup.exe) · Double-click to run it, then follow the setup wizard.
+- [Download the MSI package](https://github.com/hbwsmile/office-simple/releases/download/v1.0.1/Qingjian_1.0.1_x64_en-US.msi) · Suitable for deployment with Windows Installer.
 
-[阅读使用手册](docs/使用手册.md) · [查看版本发布页](https://github.com/hbwsmile/office-simple/releases/tag/v1.0.1)
+Running the app requires the **Microsoft Edge WebView2 Runtime**. If it is not on the computer, [download WebView2 from Microsoft](https://developer.microsoft.com/microsoft-edge/webview2/#download-section). This version fixes a problem where content on the right side of a PDF could be clipped on high-DPI screens.
 
-## Android 手机
+[Read the user manual](docs/使用手册.md) · [View the release page](https://github.com/hbwsmile/office-simple/releases/tag/v1.0.1)
 
-青简使用 Tauri 2 的 Android 目标，和网页、桌面版共用中文编辑器。请使用较新的 Android 系统 WebView。下方调试包构建命令面向 ARM64 手机，最低安装版本为 Android 7.0（API 24）；旧版 WebView 可能不支持部分功能。
+## Android phones
 
-- 首页可直接打开 DOCX、XLSX、PPTX，也可以新建文档、表格或演示，或打开文本、PDF 和图片。
-- 左右滑动工具栏查看更多操作。表格中轻点选中单元格，再点一次或点公式栏输入；演示中可拖动对象、拖动角点缩放，放映时可点按翻页和退出。
-- 「保存」和自动保存都将副本写入手机的青简应用目录，不覆盖导入的原件。使用「导出」在系统文件选择器中另存 Office 文件或文本。PDF 和图片仅供查看。清除应用数据或卸载前，请先导出需要保留的文件。
+Qingjian uses the Tauri 2 Android target and shares the Chinese editor with the web and desktop versions. Use a recent Android system WebView. The debug-build commands below target ARM64 phones; the minimum install version is Android 7.0 (API 24). Older WebViews may not support some features.
 
-## 打开与保存
+- The home screen can open DOCX, XLSX, and PPTX files directly. You can also create a document, spreadsheet, or presentation, or open text, PDF, and images.
+- Swipe the toolbar left or right to see more actions. In a spreadsheet, tap to select a cell, then tap again or tap the formula bar to enter content. In a presentation, you can drag objects and drag a corner to resize; during a slideshow, tap to turn pages and to exit.
+- **保存** (Save) and autosave both write a copy into Qingjian’s app directory on the phone and do not overwrite the imported original. Use **导出** (Export) to save an Office file or text file elsewhere with the system file picker. PDFs and images are view-only. Before clearing app data or uninstalling, export any files you need to keep.
 
-> **重要文件请先备份。** 从资源管理器打开 Office 或文本文件时，青简可能在打开时就写回原文件。复杂排版、动画等可能丢失，XLSX 只读取第一张工作表。想保留原件，请从首页新建空白文档、表格或演示，再点「导入」；文本请从首页点「打开文本」。
+## Open and save
 
-安装后，右键单击文件副本 →「打开方式」→「选择其他应用」→ **Qingjian（青简）**。选择「始终」后，就能双击打开同类文件。也可以在 Windows「设置 → 应用 → 默认应用」中按扩展名设置。
+> **Back up important files first.** When you open an Office or text file from File Explorer, Qingjian may write back to the original file as soon as it opens. Complex layout, animations, and similar features may be lost, and XLSX reads only the first worksheet. To keep the original, create a blank document, spreadsheet, or presentation from the home screen, then click **导入** (Import). For text, click **打开文本** (Open text) from the home screen.
 
-桌面版将文件保存在首页显示的本机目录，使用 `.qj` 格式。编辑器顶部若显示「保存到」，请核对写回路径。网页版数据只存在当前浏览器的 IndexedDB 中。分享文档、表格或演示时，使用编辑器的「导出」按钮。
+After installation, right-click a copy of the file → **打开方式** (Open with) → **选择其他应用** (Choose another app) → **Qingjian（青简）**. Choose **始终** (Always) so you can double-click to open files of the same type. You can also set this by extension in Windows **设置 → 应用 → 默认应用** (Settings → Apps → Default apps).
 
-## 文件标签、目录与图片操作（当前源码版）
+The desktop version saves files in the local directory shown on the home screen, using the `.qj` format. If the top of the editor shows **保存到** (Save to), check the write-back path. The web version stores data only in the current browser’s IndexedDB. When sharing a document, spreadsheet, or presentation, use the editor’s **导出** (Export) button.
 
-- 点顶部「首页」继续打开其他文件，点标签切换，点「×」关闭标签，不会删除文件。切换或关闭前会先保存编辑，保存失败时保留当前页面。标签列表仅在本次运行期间保留。
-- 点「目录」展开或收起大纲。Word 文档使用「标题 1」至「标题 6」生成目录；PDF 显示内嵌书签，也能输入页码跳转。点选条目即可定位，手机上目录会自动收起。
-- 查看图片时，滚动鼠标滚轮可围绕指针缩放，按住左键拖动可平移。手机上用工具栏缩放，放大后滑动查看；点「适应窗口」恢复全图。
+## File tabs, outline, and image controls (current source version)
 
-## 支持的格式
+- Click **首页** (Home) at the top to keep opening other files, click a tab to switch, and click **×** to close a tab; this does not delete the file. Edits are saved before switching or closing; if saving fails, the current page is kept. The tab list is kept only for the current run.
+- Click **目录** (Outline) to expand or collapse the outline. Word documents generate an outline from **标题 1** (Heading 1) through **标题 6** (Heading 6). PDFs show embedded bookmarks, and you can also enter a page number to jump. Click an entry to go there; on a phone the outline collapses automatically.
+- When viewing an image, scroll the mouse wheel to zoom around the pointer, and hold the left button and drag to pan. On a phone, zoom with the toolbar, then swipe to look around after zooming in; tap **适应窗口** (Fit window) to restore the full image.
 
-| 类型 | 格式 | 常用操作 |
+## Supported formats
+
+| Type | Formats | Common actions |
 | --- | --- | --- |
-| 文档 | DOCX | 编辑正文和标题、插入表格和图片、导入导出 |
-| 表格 | XLSX | 设置单元格格式、使用 SUM 和 IF 等公式、导入导出 |
-| 演示 | PPTX | 排列幻灯片、添加文本和形状、连续滚动或逐页放映、导入导出 |
-| 文本 | MD、TXT、LOG、CSV、JSON、XML、YML、YAML、INI、CFG | 纯文本编辑，Markdown 可简单预览 |
-| 阅读 | PDF、PNG、JPG、JPEG、GIF、WebP、BMP | 只读查看和缩放，PDF 支持连续滚动 |
+| Document | DOCX | Edit body text and headings, insert tables and images, import and export |
+| Spreadsheet | XLSX | Set cell formats, use formulas such as SUM and IF, import and export |
+| Presentation | PPTX | Arrange slides, add text and shapes, scroll continuously or present page by page, import and export |
+| Text | MD, TXT, LOG, CSV, JSON, XML, YML, YAML, INI, CFG | Plain-text editing; Markdown can be previewed simply |
+| Reading | PDF, PNG, JPG, JPEG, GIF, WebP, BMP | Read-only viewing and zooming; PDFs support continuous scrolling |
 
-## 从源码运行
+## Run from source
 
-### 网页版
+### Web version
 
 ```bash
 npm ci
 npm run dev
 ```
 
-浏览器打开提示的本地地址。生产构建：
+Open the local address shown in the browser. Production build:
 
 ```bash
 npm run build
 npm run preview
 ```
 
-### 桌面版
+### Desktop version
 
-需要 Rust 和当前系统的 Tauri 依赖（Linux 上是 WebKitGTK 4.1 等）。
+You need Rust and the Tauri dependencies for the current system (on Linux, WebKitGTK 4.1 and related packages).
 
 ```bash
 npm ci
 npm run desktop:dev
 ```
 
-打包：
+To package:
 
 ```bash
 npm run desktop:build
 ```
 
-Linux 构建产物在 `src-tauri/target/release/` 和 `src-tauri/target/release/bundle/`。Windows 安装包需要在 Windows 上安装 Visual Studio Build Tools 与 WebView2 后再执行同一条打包命令。
+Linux build output is in `src-tauri/target/release/` and `src-tauri/target/release/bundle/`. Windows installers require Visual Studio Build Tools and WebView2 on Windows, then the same packaging command.
 
-### Android 调试包
+### Android debug package
 
-安装 Node.js、Rust stable、JDK 21 和 Android SDK 命令行工具。设置 `JAVA_HOME`、`ANDROID_HOME`，将 SDK 的 `cmdline-tools/latest/bin` 和 `platform-tools` 添加到 `PATH`。仓库已包含 Android 工程，无需重新初始化。以下为 Linux 示例：
+Install Node.js, Rust stable, JDK 21, and the Android SDK command-line tools. Set `JAVA_HOME` and `ANDROID_HOME`, and add the SDK’s `cmdline-tools/latest/bin` and `platform-tools` to `PATH`. The repository already includes the Android project, so you do not need to initialize it again. The following is a Linux example:
 
 ```bash
 sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.2.13676358"
@@ -90,145 +92,145 @@ npm ci
 npm run android:debug
 ```
 
-生成 `src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk`（仅含 `arm64-v8a`，使用 Android 调试证书，不是正式发行包）。连接已允许 USB 调试的手机后，可使用 `adb install -r` 安装该文件，或用 `npm run android:dev` 联调。
+This produces `src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk` (contains only `arm64-v8a`, uses an Android debug certificate, and is not an official release package). After connecting a phone that has allowed USB debugging, you can install that file with `adb install -r`, or use `npm run android:dev` for live debugging.
 
-### 浏览器回归检查
+### Browser regression checks
 
-执行 `npx playwright install chromium` 后运行 `npm test`，或通过 `CHROME_PATH` 指定本地 Chrome。完整测试会构建一次，依次检查手机布局与 Office 导入导出、文件切换与保存、Word/PDF 目录、图片滚轮缩放和拖动，以及模拟的 Android 和 Windows 通信。仅运行手机基础检查可用 `npm run test:phone`，指定 `PHONE_SHOTS` 可保存该套件的截图。系统文件选择器与软键盘仍需真机验证。
+After running `npx playwright install chromium`, run `npm test`, or set `CHROME_PATH` to a local Chrome. The full test suite builds once, then checks phone layout and Office import/export, file switching and saving, Word/PDF outlines, image wheel zoom and drag, and simulated Android and Windows communication. To run only the basic phone checks, use `npm run test:phone`; set `PHONE_SHOTS` to save screenshots from that suite. The system file picker and soft keyboard still need verification on a real device.
 
-## 青简 Windows 性能实测
+## Qingjian Windows performance measurements
 
-测量日期：2027-01-01。全部数字来自本机实测或 GitHub 发布页上的安装包体积，没有估算值。
+Measurement date: 2027-01-01. All numbers come from measurements on this machine or from installer sizes on the GitHub release page. There are no estimated values.
 
-### 结论
+### Conclusion
 
-在这台电脑上，当前构建的青简安装包很小，冷启动到首页大约 1.1 秒，空闲时 CPU 接近 0。同一次测试里，它打开了 sample docx、sample xlsx、sample pptx、sample pdf 和 sample txt。空闲内存大约 452 MB，高于本机 LibreOffice Writer，低于本机 WPS。Microsoft Office 未安装，因此没有它的运行数字。
+On this computer, the current Qingjian build has a very small installer, a cold start to the home screen of about 1.1 seconds, and idle CPU close to 0. In the same test it opened sample docx, sample xlsx, sample pptx, sample pdf, and sample txt. Idle memory was about 452 MB, higher than LibreOffice Writer on this machine and lower than WPS on this machine. Microsoft Office was not installed, so there are no runtime numbers for it.
 
-### 测试对象
+### Test subjects
 
-| 项目 | 实测值 |
+| Item | Measured value |
 | --- | --- |
-| 程序体积 | 9,670,656 字节（9.22 MiB） |
-| 程序文件版本 / 产品版本 | 1.0.1 / 1.0.1 |
-| 程序产品名 | Qingjian |
-| Tauri 配置版本 | 1.0.1（`productName`: Qingjian） |
-| 源码位置 | 分支 `cursor/open-file-progress-3f5e`，提交 `b812206` |
-| NSIS 安装包 | `Qingjian_1.0.1_x64-setup.exe`，2,886,535 字节（2.75 MiB），文件版本 1.0.1 |
-| MSI 安装包 | `Qingjian_1.0.1_x64_en-US.msi`，3,842,048 字节（3.66 MiB） |
+| Program size | 9,670,656 bytes (9.22 MiB) |
+| Program file version / product version | 1.0.1 / 1.0.1 |
+| Program product name | Qingjian |
+| Tauri config version | 1.0.1 (`productName`: Qingjian) |
+| Source location | Branch `cursor/open-file-progress-3f5e`, commit `b812206` |
+| NSIS installer | `Qingjian_1.0.1_x64-setup.exe`, 2,886,535 bytes (2.75 MiB), file version 1.0.1 |
+| MSI installer | `Qingjian_1.0.1_x64_en-US.msi`, 3,842,048 bytes (3.66 MiB) |
 
-程序 SHA-256：`B7E02CD5D8631CF07DC5C19FC23CEC404120381370227EEE3B751EE2489B79B1`  
-NSIS SHA-256：`A397C6DBEC1E2B0FCFC3B36FAB66C0AC3BC94FC772DA56F41343402504010701`  
-MSI SHA-256：`F03C6EF93161C43E192A905ADD5C5460C6F33417BF4BFD22BBA8BD6038140A17`
+Program SHA-256: `B7E02CD5D8631CF07DC5C19FC23CEC404120381370227EEE3B751EE2489B79B1`  
+NSIS SHA-256: `A397C6DBEC1E2B0FCFC3B36FAB66C0AC3BC94FC772DA56F41343402504010701`  
+MSI SHA-256: `F03C6EF93161C43E192A905ADD5C5460C6F33417BF4BFD22BBA8BD6038140A17`
 
-本机已安装的青简体积同为 9,670,656 字节，但哈希与上述当前构建不同。本次运行测量只用当前构建的程序。
+The Qingjian already installed on this machine is also 9,670,656 bytes, but its hash differs from the current build above. Runtime measurements in this test used only the current build of the program.
 
-GitHub 发布页上的体积是**发布体积**，不是这次的运行测量：
+Sizes on the GitHub release page are **release sizes**, not runtime measurements from this test:
 
-| 发布资源 | 发布体积 |
+| Release asset | Release size |
 | --- | --- |
-| v1.0.2 `Qingjian_1.0.2_x64-setup.exe` | 4,623,516 字节（4.41 MiB） |
-| v1.0.2 `Qingjian_1.0.2_x64_en-US.msi` | 6,627,328 字节（6.32 MiB） |
-| v1.0.1 `Qingjian_1.0.1_x64-setup.exe` | 2,840,328 字节（2.71 MiB） |
-| v1.0.1 `Qingjian_1.0.1_x64_en-US.msi` | 3,801,088 字节（3.63 MiB） |
+| v1.0.2 `Qingjian_1.0.2_x64-setup.exe` | 4,623,516 bytes (4.41 MiB) |
+| v1.0.2 `Qingjian_1.0.2_x64_en-US.msi` | 6,627,328 bytes (6.32 MiB) |
+| v1.0.1 `Qingjian_1.0.1_x64-setup.exe` | 2,840,328 bytes (2.71 MiB) |
+| v1.0.1 `Qingjian_1.0.1_x64_en-US.msi` | 3,801,088 bytes (3.63 MiB) |
 
-当前本机构建的 1.0.1 NSIS 为 2,886,535 字节，MSI 为 3,842,048 字节。
+The current local 1.0.1 NSIS build is 2,886,535 bytes, and the MSI is 3,842,048 bytes.
 
-### 测试机器
+### Test machine
 
-| 项目 | 实测值 |
+| Item | Measured value |
 | --- | --- |
-| 系统 | Windows 10 家庭版 10.0.18362 64 位 |
-| CPU | AMD Ryzen 7 PRO 4750U，8 核 16 线程 |
-| 内存 | 16,114,076 KB 可见内存（约 15.4 GiB） |
+| System | Windows 10 Home 10.0.18362 64-bit |
+| CPU | AMD Ryzen 7 PRO 4750U, 8 cores 16 threads |
+| Memory | 16,114,076 KB visible memory (about 15.4 GiB) |
 | WebView2 | 159.0.4402.78 |
 
-本机已安装并可按同样方法测量的办公软件：
+Office software already installed on this machine and measurable with the same method:
 
-- LibreOffice 26.8.3.1，安装目录约 706,096,686 字节（673.4 MiB）
-- WPS Office 12.1.0.30321，安装目录约 1,503,436,219 字节（1,433.8 MiB）
+- LibreOffice 26.8.3.1, install directory about 706,096,686 bytes (673.4 MiB)
+- WPS Office 12.1.0.30321, install directory about 1,503,436,219 bytes (1,433.8 MiB)
 
-Microsoft Office：未找到 Word / Excel / PowerPoint 可执行文件。本机 Microsoft Office 目录下只有空的 `Office` 目录。因此没有 Microsoft Office 的启动、内存或打开时间。
+Microsoft Office: no Word / Excel / PowerPoint executables were found. The Microsoft Office directory on this machine contained only an empty `Office` directory. Therefore there are no Microsoft Office start, memory, or open-time numbers.
 
-### 方法
+### Method
 
-1. 只打开副本。报告里用 sample docx / xlsx / pptx / pdf / txt 称呼这些副本，不引用正文、单元格、幻灯片文字或能识别来源的路径。
-2. 冷启动：先确认目标进程不在运行，再启动程序。青简记录两段时间：窗口变为可见，以及首页出现“新建文档”。LibreOffice Writer 与 WPS 记录主窗口标题出现可用界面的时间。青简 7 次，另外两个软件各 5 次，取中位数。
-3. 空闲：首页或空白文档出现后再等 6 秒，记录工作集；随后连续采样 8 秒 CPU。青简统计自身进程树，包含其 WebView2 子进程。LibreOffice 统计 `soffice` / `soffice.bin` 等进程。WPS 统计 `wps` / `et` / `wpp` / `wpspdf` 等相关进程。
-4. 打开文件：青简先启动到首页，再把副本路径交给已运行实例，计时到界面出现保存路径，或 PDF 页数就绪。LibreOffice 与 WPS 从进程启动计时到窗口标题出现对应 sample 文件名。每种格式 3 次，取中位数。
-5. 打开用的副本体积：sample docx 612,563 字节，sample xlsx 64,603 字节，sample pptx 137,178 字节，sample pdf 774,560 字节，sample txt 6,962 字节。
-6. 另有一份 81,747 字节的 sample xlsx 在青简中打开失败，单独记录，不计入上面的成功打开中位数。
+1. Open copies only. This report refers to those copies as sample docx / xlsx / pptx / pdf / txt, and does not quote body text, cell contents, slide text, or paths that could identify the source.
+2. Cold start: first confirm the target process is not running, then start the program. For Qingjian, two times were recorded: when the window became visible, and when the home screen showed **新建文档** (New document). For LibreOffice Writer and WPS, the time was recorded when the main window title showed a usable interface. Qingjian was measured 7 times; each of the other two programs was measured 5 times; the median was taken.
+3. Idle: after the home screen or a blank document appeared, wait another 6 seconds and record the working set; then sample CPU continuously for 8 seconds. Qingjian counts its own process tree, including its WebView2 child processes. LibreOffice counts `soffice` / `soffice.bin` and related processes. WPS counts `wps` / `et` / `wpp` / `wpspdf` and related processes.
+4. Open a file: Qingjian is first started to the home screen, then the copy path is handed to the running instance, and timing runs until the interface shows the save path, or until the PDF page count is ready. LibreOffice and WPS are timed from process start until the window title shows the corresponding sample filename. Each format was measured 3 times; the median was taken.
+5. Copy sizes used for opening: sample docx 612,563 bytes, sample xlsx 64,603 bytes, sample pptx 137,178 bytes, sample pdf 774,560 bytes, sample txt 6,962 bytes.
+6. Another sample xlsx of 81,747 bytes failed to open in Qingjian. It is recorded separately and is not included in the successful-open medians above.
 
-### 实测表
+### Measurement tables
 
-#### 体积
+#### Size
 
-| 项目 | 青简当前构建 | LibreOffice | WPS |
+| Item | Qingjian current build | LibreOffice | WPS |
 | --- | --- | --- | --- |
-| 推荐安装包 | NSIS 2,886,535 字节 | 本次未测安装包 | 本次未测安装包 |
-| 另一安装包 | MSI 3,842,048 字节 | — | — |
-| 主程序 | 9,670,656 字节 | `soffice.bin` 2,731,352 字节 | `wps.exe` 1,328,632 字节 |
-| 已安装目录 | 本机已装青简目录 9,753,281 字节 | 706,096,686 字节 | 1,503,436,219 字节 |
+| Recommended installer | NSIS 2,886,535 bytes | Installer not measured this time | Installer not measured this time |
+| Other installer | MSI 3,842,048 bytes | — | — |
+| Main program | 9,670,656 bytes | `soffice.bin` 2,731,352 bytes | `wps.exe` 1,328,632 bytes |
+| Installed directory | Installed Qingjian directory on this machine 9,753,281 bytes | 706,096,686 bytes | 1,503,436,219 bytes |
 
-LibreOffice 与 WPS 的主程序体积小于青简主程序，但它们的完整安装目录大得多。安装目录体积是磁盘占用，不是启动速度。
+The LibreOffice and WPS main programs are smaller than the Qingjian main program, but their full install directories are much larger. Install-directory size is disk usage, not start speed.
 
-#### 冷启动与空闲
+#### Cold start and idle
 
-| 指标 | 青简 | LibreOffice Writer | WPS |
+| Metric | Qingjian | LibreOffice Writer | WPS |
 | --- | --- | --- | --- |
-| 窗口可见中位数 | 19 ms（7 次：32, 19, 20, 18, 19, 18, 21） | — | — |
-| 可用界面中位数 | 首页 1,104 ms（7 次：1210, 1100, 1104, 1101, 1121, 1112, 1085） | 1,281 ms（5 次：1316, 1235, 1244, 1281, 1284） | 959 ms（5 次：1173, 991, 952, 959, 931） |
-| 空闲工作集中位数 | 452.1 MB | 258.5 MB | 621.7 MB |
-| 空闲专用内存中位数 | 308.2 MB | 190.2 MB | 337.8 MB |
-| 空闲 CPU 中位数（单核口径） | 0.20% | 0% | 11.13% |
-| 空闲 CPU 中位数（整机 16 线程口径） | 0.012% | 0% | 首次 4.822%，其后约 0.6%–0.7% |
+| Window-visible median | 19 ms (7 runs: 32, 19, 20, 18, 19, 18, 21) | — | — |
+| Usable-interface median | Home screen 1,104 ms (7 runs: 1210, 1100, 1104, 1101, 1121, 1112, 1085) | 1,281 ms (5 runs: 1316, 1235, 1244, 1281, 1284) | 959 ms (5 runs: 1173, 991, 952, 959, 931) |
+| Idle working-set median | 452.1 MB | 258.5 MB | 621.7 MB |
+| Idle private-memory median | 308.2 MB | 190.2 MB | 337.8 MB |
+| Idle CPU median (per-core basis) | 0.20% | 0% | 11.13% |
+| Idle CPU median (whole machine, 16-thread basis) | 0.012% | 0% | First 4.822%, then about 0.6%–0.7% |
 
-青简窗口会先出现，首页内容大约再过 1 秒才就绪。用户能开始操作的时间应按首页就绪计算。
+The Qingjian window appears first, and the home-screen content is ready about 1 second later. The time until a user can start working should be counted from when the home screen is ready.
 
-WPS 第一次空闲采样单核口径为 77.15%，后 4 次在 9.38%–11.52%。这是当时测到的值，包含 WPS 后台活动。
+The first WPS idle sample on a per-core basis was 77.15%; the next 4 were between 9.38% and 11.52%. These are the values measured at that time and include WPS background activity.
 
-#### 打开 sample 文件
+#### Opening sample files
 
-青简打开时间从“首页已就绪”算起。LibreOffice 与 WPS 从进程启动算起，因此包含各自的启动时间。
+Qingjian open time is counted from “home screen already ready.” LibreOffice and WPS are counted from process start, so their times include each program’s start time.
 
-| 文件 | 青简打开中位数 | 青简打开后工作集中位数 | LibreOffice 打开中位数 | LibreOffice 打开后工作集中位数 | WPS 打开中位数 | WPS 打开后工作集中位数 |
+| File | Qingjian open median | Qingjian working-set median after open | LibreOffice open median | LibreOffice working-set median after open | WPS open median | WPS working-set median after open |
 | --- | --- | --- | --- | --- | --- | --- |
-| sample docx | 738 ms（786, 720, 738） | 560.0 MB | 1,818 ms（1818, 1828, 1809） | 341.6 MB | 646 ms（658, 646, 618） | 785.1 MB |
-| sample xlsx | 530 ms（523, 530, 540） | 501.7 MB | 1,642 ms（4335, 1642, 1614） | 276.5 MB | 755 ms（765, 749, 755） | 704.8 MB |
-| sample pptx | 308 ms（289, 308, 318） | 486.5 MB | 1,276 ms（1585, 1276, 1253） | 215.1 MB | 742 ms（952, 736, 742） | 755.1 MB |
-| sample pdf | 405 ms（404, 407, 405） | 640.5 MB | 2,781 ms（3260, 2781, 2693） | 330.2 MB | 820 ms（991, 820, 801） | 796.9 MB |
-| sample txt | 255 ms（255, 261, 245） | 473.1 MB | 1,328 ms（1405, 1328, 1328） | 285.0 MB | 2,477 ms（2477, 2503, 2439） | 797.5 MB |
+| sample docx | 738 ms (786, 720, 738) | 560.0 MB | 1,818 ms (1818, 1828, 1809) | 341.6 MB | 646 ms (658, 646, 618) | 785.1 MB |
+| sample xlsx | 530 ms (523, 530, 540) | 501.7 MB | 1,642 ms (4335, 1642, 1614) | 276.5 MB | 755 ms (765, 749, 755) | 704.8 MB |
+| sample pptx | 308 ms (289, 308, 318) | 486.5 MB | 1,276 ms (1585, 1276, 1253) | 215.1 MB | 742 ms (952, 736, 742) | 755.1 MB |
+| sample pdf | 405 ms (404, 407, 405) | 640.5 MB | 2,781 ms (3260, 2781, 2693) | 330.2 MB | 820 ms (991, 820, 801) | 796.9 MB |
+| sample txt | 255 ms (255, 261, 245) | 473.1 MB | 1,328 ms (1405, 1328, 1328) | 285.0 MB | 2,477 ms (2477, 2503, 2439) | 797.5 MB |
 
-WPS 打开 sample txt 时先弹出打开方式选择框。第一次自动检测没有处理该对话框，3 次都在 45 秒超时。随后按同一文件重测：选中第一项并确认打开，窗口标题出现 sample txt。上表 WPS txt 使用重测的 3 次成功结果。
+When WPS opened sample txt, it first showed an Open With dialog. The first automatic detection did not handle that dialog, and all 3 runs timed out at 45 seconds. The same file was then remeasured: the first item was selected and open was confirmed, and the window title showed sample txt. The WPS txt row in the table above uses the 3 successful remeasurement results.
 
-另一份 81,747 字节的 sample xlsx：
+Another sample xlsx of 81,747 bytes:
 
-| 软件 | 结果 |
+| Software | Result |
 | --- | --- |
-| 青简 | 失败。约 356 ms 后界面报错，未能进入表格 |
-| LibreOffice Calc | 成功，1,364 ms |
-| WPS 表格 | 成功，883 ms |
+| Qingjian | Failed. After about 356 ms the interface reported an error and did not enter the spreadsheet |
+| LibreOffice Calc | Succeeded, 1,364 ms |
+| WPS Spreadsheets | Succeeded, 883 ms |
 
-### 这些数字对普通用户意味着什么
+### What these numbers mean for ordinary users
 
-- 下载：当前 NSIS 安装包约 2.75 MiB，MSI 约 3.66 MiB。相对本机已安装的 LibreOffice、WPS 目录，青简安装后占用的磁盘也小。
-- 启动：点开青简后，大约 1.1 秒可以看到首页并开始新建或打开文件。窗口本身出现得更早，但那时首页还没准备好。
-- 空闲：首页放着不动时，CPU 几乎不转。工作集约 452 MB，打开 sample pdf 后升到约 641 MB。这台 16 GB 内存的电脑可以同时开着它，但它并不是几十 MB 级别的进程。
-- 打开：本次 5 类 sample 文件在青简里都在 1 秒内打开。日常短文档、表格、演示、PDF 和文本，等待时间短。
-- 能力边界：青简能完成上述打开，但不是所有 xlsx 都能打开。本次有一份真实表格在青简中失败，LibreOffice 和 WPS 能打开同一份副本。
+- Download: the current NSIS installer is about 2.75 MiB, and the MSI is about 3.66 MiB. Compared with the LibreOffice and WPS directories already installed on this machine, Qingjian also uses little disk after installation.
+- Start: after opening Qingjian, you can see the home screen and start creating or opening files in about 1.1 seconds. The window itself appears earlier, but the home screen is not ready yet at that point.
+- Idle: when the home screen is left sitting unused, CPU is almost idle. The working set is about 452 MB, and after opening sample pdf it rises to about 641 MB. This 16 GB computer can keep it open at the same time, but it is not a process in the tens-of-MB range.
+- Open: in this test, all 5 sample file types opened in Qingjian in under 1 second. Everyday short documents, spreadsheets, presentations, PDFs, and text files have a short wait.
+- Capability boundary: Qingjian can complete the opens above, but not every xlsx can be opened. In this test, one real spreadsheet failed in Qingjian, while LibreOffice and WPS could open the same copy.
 
-### 测试限制
+### Test limits
 
-- 只在这一台 Windows 10 电脑上测过，不能直接代表其他机器。
-- 冷启动是“进程未运行后再启动”。多次重复后磁盘缓存已热，第一次青简首页就绪为 1,210 ms，中位数为 1,104 ms。
-- 青简依赖本机已安装的 WebView2。未计入首次安装 WebView2 的时间和体积。
-- 青简打开时间从首页已就绪算起；LibreOffice 与 WPS 的打开时间包含启动。两列不能直接当成同一种“双击文件”耗时。
-- 内存用工作集，不同软件的进程模型不同。青简含 WebView2 子进程；WPS 含多个后台进程。
-- 样本是少量副本，不是大型文件压力测试，也不是兼容性全检。
-- 从资源管理器路径打开时，青简可能写回副本。本次只打开副本，原始文件哈希在测试后保持不变。
-- Microsoft Office 未安装，没有对照数字。
-- v1.0.2 安装包体积来自 GitHub 发布页，不是本机重新下载后的运行测量。
-- 未改产品代码，未发布新版本，未把任何打开过的文件提交或上传到 GitHub。
+- Measured only on this one Windows 10 computer; the results cannot be taken directly as representative of other machines.
+- Cold start means “start again after the process is not running.” After repeated runs the disk cache is warm; the first Qingjian home-screen ready time was 1,210 ms, and the median was 1,104 ms.
+- Qingjian depends on WebView2 already installed on the machine. The time and size of a first WebView2 install are not included.
+- Qingjian open time is counted from when the home screen is already ready; LibreOffice and WPS open times include start. The two columns cannot be treated directly as the same kind of “double-click a file” duration.
+- Memory uses the working set, and different programs have different process models. Qingjian includes WebView2 child processes; WPS includes multiple background processes.
+- The samples are a small number of copies, not a large-file stress test, and not a full compatibility check.
+- When opening from a File Explorer path, Qingjian may write back to the copy. This test opened copies only, and the original-file hashes stayed unchanged after the test.
+- Microsoft Office was not installed, so there are no comparison numbers.
+- v1.0.2 installer sizes come from the GitHub release page, not from runtime measurement after downloading them again on this machine.
+- Product code was not changed, no new version was released, and no opened files were committed or uploaded to GitHub.
 
-## 许可证
+## License
 
-青简采用 [Apache License 2.0](LICENSE) 许可。
+Qingjian is licensed under the [Apache License 2.0](LICENSE).
