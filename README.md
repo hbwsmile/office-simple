@@ -16,16 +16,16 @@ Edit DOCX, XLSX, PPTX, and plain text files. View PDFs and images, too.
 
 Qingjian is a compact, simple, ad-free Chinese office suite. Write documents, calculate spreadsheets, make presentations, read PDFs, view images, and keep Markdown notes, all in one app. No sign-in is required, and it supports many common formats.
 
-## Download for Windows · 1.0.4
+## Download for Windows · 1.0.5
 
 For **Windows x64**, choose either of these two installers:
 
-- [Download the EXE installer (recommended)](https://github.com/hbwsmile/office-simple/releases/download/v1.0.4/Qingjian_1.0.4_x64-setup.exe) · Double-click to run it, then follow the setup wizard.
-- [Download the MSI package](https://github.com/hbwsmile/office-simple/releases/download/v1.0.4/Qingjian_1.0.4_x64_en-US.msi) · Suitable for deployment with Windows Installer.
+- [Download the EXE installer (recommended)](https://github.com/hbwsmile/office-simple/releases/download/v1.0.5/Qingjian_1.0.5_x64-setup.exe) · Double-click to run it, then follow the setup wizard.
+- [Download the MSI package](https://github.com/hbwsmile/office-simple/releases/download/v1.0.5/Qingjian_1.0.5_x64_en-US.msi) · Suitable for deployment with Windows Installer.
 
 Running the app requires the **Microsoft Edge WebView2 Runtime**. If it is not on the computer, [download WebView2 from Microsoft](https://developer.microsoft.com/microsoft-edge/webview2/#download-section). This version can register Qingjian as the default opener for supported files, and it adds an About view plus English and Chinese menus.
 
-[Read the user manual](docs/使用手册.md) · [View the release page](https://github.com/hbwsmile/office-simple/releases/tag/v1.0.4)
+[Read the user manual](docs/使用手册.md) · [View the release page](https://github.com/hbwsmile/office-simple/releases/tag/v1.0.5)
 
 ## Android phones
 

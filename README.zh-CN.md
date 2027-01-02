@@ -16,16 +16,16 @@
 
 青简是一款小巧、简洁、无广告的中文办公套件。写文档、算表格、做演示，读 PDF、看图片、记 Markdown，都可以在一个应用里完成。无需登录，支持多种常用格式。
 
-## 下载 Windows 版 · 1.0.4
+## 下载 Windows 版 · 1.0.5
 
 适用于 **Windows x64**，以下两个安装包任选其一：
 
-- [下载 EXE 安装程序（推荐）](https://github.com/hbwsmile/office-simple/releases/download/v1.0.4/Qingjian_1.0.4_x64-setup.exe) · 双击运行，按向导安装。
-- [下载 MSI 安装包](https://github.com/hbwsmile/office-simple/releases/download/v1.0.4/Qingjian_1.0.4_x64_en-US.msi) · 适合使用 Windows Installer 部署。
+- [下载 EXE 安装程序（推荐）](https://github.com/hbwsmile/office-simple/releases/download/v1.0.5/Qingjian_1.0.5_x64-setup.exe) · 双击运行，按向导安装。
+- [下载 MSI 安装包](https://github.com/hbwsmile/office-simple/releases/download/v1.0.5/Qingjian_1.0.5_x64_en-US.msi) · 适合使用 Windows Installer 部署。
 
 运行需要 **Microsoft Edge WebView2 运行时**。如果电脑上没有，请从 [微软官网下载 WebView2](https://developer.microsoft.com/microsoft-edge/webview2/#download-section)。本版可将青简注册为受支持文件的默认打开方式，并增加了关于页以及英文、中文菜单。
 
-[阅读使用手册](docs/使用手册.md) · [查看版本发布页](https://github.com/hbwsmile/office-simple/releases/tag/v1.0.4)
+[阅读使用手册](docs/使用手册.md) · [查看版本发布页](https://github.com/hbwsmile/office-simple/releases/tag/v1.0.5)
 
 ## Android 手机
 
