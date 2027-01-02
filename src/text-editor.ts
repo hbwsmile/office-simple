@@ -103,7 +103,7 @@ export function renderText(root: HTMLElement, host: EditorHost): () => void {
 
   let showingPreview = false
 
-  const { persist, schedule } = editorSave(host, saveState, () => {
+  const { persist, schedule, saveToSource } = editorSave(host, saveState, () => {
     file.title = titleInput.value.trim() || '未命名文本'
     file.textDoc = { text: editor.value, encoding: file.textDoc?.encoding ?? 'utf-8' }
   })
@@ -126,14 +126,14 @@ export function renderText(root: HTMLElement, host: EditorHost): () => void {
     await downloadBlob(new Blob([bytes.slice()], { type: mimeOf(format) }), `${file.title}.${format}`)
   })
   root.querySelector('[data-act="save"]')!.addEventListener('click', () => {
-    void persist()
+    void saveToSource()
   })
   previewBtn?.addEventListener('click', () => showPreview(!showingPreview))
 
   const onKey = (ev: KeyboardEvent) => {
     if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 's') {
       ev.preventDefault()
-      void persist()
+      void saveToSource()
     }
   }
   window.addEventListener('keydown', onKey)

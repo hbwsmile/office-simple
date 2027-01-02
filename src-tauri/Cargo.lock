@@ -2388,7 +2388,7 @@ dependencies = [
 
 [[package]]
 name = "qingjian"
-version = "1.0.1"
+version = "1.0.5"
 dependencies = [
  "log",
  "serde",
@@ -2399,6 +2399,7 @@ dependencies = [
  "tauri-plugin-fs",
  "tauri-plugin-log",
  "tauri-plugin-single-instance",
+ "url",
 ]
 
 [[package]]

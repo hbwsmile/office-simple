@@ -1,4 +1,6 @@
-import { saveFile } from './db.ts'
+import { tryCacheOpenedFile } from './cache-open.ts'
+import { saveAppCopy } from './db.ts'
+import { stageError } from './errors.ts'
 import { now, uid } from './ids.ts'
 import { decodeTextBytes, isTextFormat } from './text-codec.ts'
 import {
@@ -98,7 +100,8 @@ export async function createViewerFile(options: {
       dataUrl: bytesToDataUrl(options.bytes, mime),
     },
   }
-  await saveFile(file)
+  if (options.sourcePath) return tryCacheOpenedFile(file)
+  await saveAppCopy(file)
   return file
 }
 
@@ -114,7 +117,12 @@ export async function createTextFile(options: {
 }): Promise<OfficeFile> {
   const format = formatFromName(options.name)
   if (!format || !isTextFormat(format)) throw new Error('不支持打开这种文件')
-  const decoded = decodeTextBytes(options.bytes)
+  let decoded
+  try {
+    decoded = decodeTextBytes(options.bytes)
+  } catch (err) {
+    throw stageError('parse', err, '无法解码文本文件')
+  }
   const stamp = now()
   const file: OfficeFile = {
     id: uid('text'),
@@ -126,7 +134,8 @@ export async function createTextFile(options: {
     sourceFormat: format,
     textDoc: decoded,
   }
-  await saveFile(file)
+  if (options.sourcePath) return tryCacheOpenedFile(file)
+  await saveAppCopy(file)
   return file
 }
 

@@ -193,7 +193,10 @@ try {
   const desktop = await newPage()
   await desktop.addInitScript(({ docx, pdf }) => {
     const files = new Map()
-    const disk = new Map([['C:\\阅读.docx', docx], ['C:\\日程.pdf', pdf]])
+    const disk = new Map([
+      ['C:\\阅读.docx', docx],
+      ['C:\\日程.pdf', pdf],
+    ])
     window.__TAURI_INTERNALS__ = {
       transformCallback(handler) {
         window.reopen = path => handler({ payload: [path] })
@@ -202,6 +205,7 @@ try {
       invoke: async (cmd, args) => {
         switch (cmd) {
           case 'plugin:event|listen': return 1
+          case 'take_open_path_errors': return []
           case 'take_opened_files': return [...disk.keys()]
           case 'read_disk_file': return { path: args.path, name: args.path.slice(3), bytes: disk.get(args.path) }
           case 'write_disk_file': disk.set(args.path, args.bytes); return
@@ -220,12 +224,29 @@ try {
   await desktop.waitForSelector('.paper h4')
   assert.equal(await desktop.locator('.file-tab').count(), 2)
   await desktop.fill('.paper', '应写回原始文档')
+  await desktop.click('button[data-act="save"]')
+  await desktop.waitForSelector('text=已保存到原件')
   await desktop.click('.file-tab:has-text("阅读") .tab-close')
   await desktop.waitForSelector('.pdf-stage')
   await desktop.evaluate(() => window.reopen('C:\\阅读.docx'))
   await desktop.locator('.paper').getByText('应写回原始文档').waitFor()
+  await desktop.evaluate(() => {
+    const base = window.__TAURI_INTERNALS__.invoke.bind(window.__TAURI_INTERNALS__)
+    window.__TAURI_INTERNALS__.invoke = async (cmd, args) => {
+      if (cmd === 'write_disk_file') throw '原件为只读'
+      return base(cmd, args)
+    }
+  })
+  await desktop.fill('.paper', '写回失败仍可使用')
+  const writeBackDialog = desktop.waitForEvent('dialog')
+  await desktop.click('button[data-act="save"]')
+  const writeBackAlert = await writeBackDialog
+  assert.match(writeBackAlert.message(), /写回原件失败/)
+  await writeBackAlert.accept()
+  await desktop.click('.tab-open:has-text("日程")')
+  await desktop.waitForSelector('.pdf-stage canvas')
   assert.equal(await desktop.locator('.open-progress').count(), 0)
-  console.log('✓ Desktop IPC contract: open multiple files, reactivate tab and reopen written DOCX')
+  console.log('✓ Desktop IPC contract: open multiple files, explicit save writes back, write-back failure keeps editing')
 
   const slow = await newPage()
   await slow.addInitScript(({ docx }) => {
@@ -239,6 +260,7 @@ try {
       invoke: async (cmd, args) => {
         switch (cmd) {
           case 'plugin:event|listen': return 1
+          case 'take_open_path_errors': return []
           case 'take_opened_files': return []
           case 'read_disk_file': {
             window.reading = args.path
@@ -337,7 +359,7 @@ try {
   const failedOpen = android.waitForEvent('dialog')
   await (await badPick).setFiles({ name: '损坏.docx', buffer: Buffer.from('not-a-docx'), mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' })
   const androidFail = await failedOpen
-  assert.match(androidFail.message(), /无法打开文件/)
+  assert.match(androidFail.message(), /解析文件失败/)
   await androidFail.accept()
   await android.waitForSelector('.open-progress', { state: 'detached' })
   console.log('✓ Android open progress: shown for picker and recent files, dismissed when ready or failed')
