@@ -1,6 +1,6 @@
-; Register Qingjian as an available handler without silently replacing
-; an existing default app for Office, PDF, image, or text formats. Users can still
-; pick Qingjian in Open with / Default apps, and uninstall restores previous defaults.
+; Register Qingjian for every supported extension so a fresh install can associate
+; them. Keep an existing default app in place. Windows 10 often still requires the
+; user to confirm the default in Settings; do not treat install as already default.
 
 !ifndef SHELL_CONTEXT
   !define SHELL_CONTEXT SHCTX
@@ -9,9 +9,15 @@
 !macro QJ_KEEP_EXISTING_DEFAULT EXT FILECLASS
   ReadRegStr $R1 ${SHELL_CONTEXT} "Software\Classes\.${EXT}" "${FILECLASS}_backup"
   ${If} $R1 == ""
-    ; No previous per-user default: drop the value APP_ASSOCIATE wrote so
-    ; Windows keeps the machine default or asks the user to choose.
-    DeleteRegValue ${SHELL_CONTEXT} "Software\Classes\.${EXT}" ""
+    ; No previous per-user default. Keep Qingjian only when the machine also
+    ; has no handler, so a fresh install can associate this extension.
+    ReadRegStr $R2 HKLM "Software\Classes\.${EXT}" ""
+    ${If} $R2 == ""
+    ${OrIf} $R2 == "${FILECLASS}"
+      WriteRegStr ${SHELL_CONTEXT} "Software\Classes\.${EXT}" "" "${FILECLASS}"
+    ${Else}
+      DeleteRegValue ${SHELL_CONTEXT} "Software\Classes\.${EXT}" ""
+    ${EndIf}
   ${ElseIf} $R1 != "${FILECLASS}"
     WriteRegStr ${SHELL_CONTEXT} "Software\Classes\.${EXT}" "" "$R1"
   ${EndIf}
@@ -34,8 +40,10 @@
 !macroend
 
 !macro NSIS_HOOK_POSTINSTALL
-  ; Tauri's APP_ASSOCIATE writes Qingjian as the Classes default. Put back any
-  ; previous handler so existing apps stay in place until the user chooses.
+  ; Tauri's APP_ASSOCIATE writes Qingjian as the Classes default. Restore any
+  ; previous handler. If neither the user nor the machine had a default, keep
+  ; Qingjian so a fresh install can associate the extension. Windows may still
+  ; ask the user to confirm before Qingjian becomes the default open method.
   !insertmacro QJ_KEEP_EXISTING_DEFAULT "docx" "Qingjian.docx"
   !insertmacro QJ_KEEP_EXISTING_DEFAULT "xlsx" "Qingjian.xlsx"
   !insertmacro QJ_KEEP_EXISTING_DEFAULT "pptx" "Qingjian.pptx"

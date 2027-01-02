@@ -29,6 +29,8 @@ Qingjian uses the Tauri 2 Android target and shares the Chinese editor with the 
 
 After installation, right-click a copy of the file → **打开方式** (Open with) → **选择其他应用** (Choose another app) → **Qingjian（青简）**. Choose **始终** (Always) so you can double-click to open files of the same type. You can also set this by extension in Windows **设置 → 应用 → 默认应用** (Settings → Apps → Default apps).
 
+On the Windows desktop home screen, click **设为默认打开方式** (Set as default open method). Qingjian registers every format it can open: DOCX, XLSX, PPTX, MD, TXT, LOG, CSV, JSON, XML, YML, YAML, INI, CFG, PDF, PNG, JPG, JPEG, GIF, WEBP, BMP, and `.qj`. Where Windows allows it, Qingjian also becomes the default open method for those extensions. Windows 10 often blocks a silent default change. In that case Qingjian still completes the registration the system allows, then opens the Windows default-apps page for Qingjian. The home screen lists which extensions are already the default and which still need confirmation. The installer registers the same extensions so a fresh install can associate them. Finishing setup does not mean Qingjian is already the default if Windows still requires confirmation.
+
 The desktop version saves files in the local directory shown on the home screen, using the `.qj` format. If the top of the editor shows **保存到** (Save to), check the write-back path. The web version stores data only in the current browser’s IndexedDB. When sharing a document, spreadsheet, or presentation, use the editor’s **导出** (Export) button.
 
 ## File tabs, outline, and image controls (current source version)
