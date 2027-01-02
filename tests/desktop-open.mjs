@@ -3,14 +3,22 @@ import { createHash } from 'node:crypto'
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { Document, Packer, Paragraph } from 'docx'
 import { chromium } from 'playwright'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const sample = process.env.QINGJIAN_DESKTOP_OPEN_FIXTURE
 const fixtureDir = join(root, '.tmp-desktop-open')
 mkdirSync(fixtureDir, { recursive: true })
 const copyPath = join(fixtureDir, 'sample.docx')
-copyFileSync(sample, copyPath)
+const envFixture = process.env.QINGJIAN_DESKTOP_OPEN_FIXTURE
+if (envFixture) {
+  copyFileSync(envFixture, copyPath)
+} else {
+  const generated = await Packer.toBuffer(new Document({
+    sections: [{ children: [new Paragraph('desktop-open fixture')] }],
+  }))
+  writeFileSync(copyPath, generated)
+}
 const sha = (path) => createHash('sha256').update(readFileSync(path)).digest('hex')
 const beforeHash = sha(copyPath)
 const word = readFileSync(copyPath)
