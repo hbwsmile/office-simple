@@ -13,6 +13,17 @@
 
 [阅读使用手册](docs/使用手册.md) · [查看版本发布页](https://github.com/hbwsmile/office-simple/releases/tag/v1.0.3)
 
+## Windows 性能实测
+
+以下数字来自 2027-01-01 在一台 Windows 10 电脑上的实测，没有估算值。
+
+- **安装包**：实测 NSIS 安装包 2,886,535 字节（约 2.75 MiB），MSI 3,842,048 字节（约 3.66 MiB）。本机已安装的 LibreOffice 目录约 673.4 MiB，WPS 目录约 1,433.8 MiB。
+- **冷启动**：进程未运行时再启动，青简首页就绪中位数 1,104 ms（约 1.1 秒）。同机 LibreOffice Writer 可用界面中位数 1,281 ms，WPS 959 ms。窗口会先出现，首页大约再过 1 秒才就绪。
+- **空闲**：首页就绪后再等 6 秒。青简空闲 CPU 中位数 0.20%（单核口径），工作集 452.1 MB。LibreOffice Writer 空闲 CPU 为 0%，工作集 258.5 MB。WPS 空闲 CPU 中位数 11.13%（单核口径），工作集 621.7 MB。青简内存含 WebView2 子进程。
+- **打开**：青简从首页已就绪算起，打开文档、表格、演示、PDF 和文本的中位数分别为 738 ms、530 ms、308 ms、405 ms、255 ms。LibreOffice / WPS 从进程启动计时，对应中位数为文档 1,818 / 646 ms、表格 1,642 / 755 ms、演示 1,276 / 742 ms、PDF 2,781 / 820 ms、文本 1,328 / 2,477 ms。两列计时起点不同，不能直接当成同一种双击打开耗时。
+
+限制：只在这一台电脑上测过。本机未安装 Microsoft Office，因此没有它的对照数字。另有一份表格样本在青简中打开失败，LibreOffice 和 WPS 能打开同一份副本。
+
 ## Android 手机
 
 青简使用 Tauri 2 的 Android 目标，和网页、桌面版共用中文编辑器。请使用较新的 Android 系统 WebView。下方调试包构建命令面向 ARM64 手机，最低安装版本为 Android 7.0（API 24）；旧版 WebView 可能不支持部分功能。
