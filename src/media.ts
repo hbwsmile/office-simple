@@ -1,4 +1,5 @@
 import { saveFile } from './db.ts'
+import { t } from './i18n.ts'
 import { now, uid } from './ids.ts'
 import { decodeTextBytes, isTextFormat } from './text-codec.ts'
 import {
@@ -80,7 +81,7 @@ export async function createViewerFile(options: {
 }): Promise<OfficeFile> {
   const format = formatFromName(options.name)
   if (format !== 'pdf' && !isImageFormat(format ?? '')) {
-    throw new Error('不支持打开这种文件')
+    throw new Error(t('open.unsupported'))
   }
   const kind = format === 'pdf' ? 'pdf' : 'image'
   const mime = mimeOf(format as SourceFormat)
@@ -113,7 +114,7 @@ export async function createTextFile(options: {
   sourcePath?: string
 }): Promise<OfficeFile> {
   const format = formatFromName(options.name)
-  if (!format || !isTextFormat(format)) throw new Error('不支持打开这种文件')
+  if (!format || !isTextFormat(format)) throw new Error(t('open.unsupported'))
   const decoded = decodeTextBytes(options.bytes)
   const stamp = now()
   const file: OfficeFile = {

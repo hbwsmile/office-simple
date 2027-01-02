@@ -1,5 +1,6 @@
 import { sourcePathLabel } from './desktop.ts'
 import { editorSave, type EditorHost } from './editor-save.ts'
+import { t } from './i18n.ts'
 import { downloadBlob, escapeHtml } from './ids.ts'
 import { mimeOf } from './media.ts'
 import { encodeTextBytes, isTextFormat } from './text-codec.ts'
@@ -76,14 +77,14 @@ export function renderText(root: HTMLElement, host: EditorHost): () => void {
   root.innerHTML = `
     <div class="editor-shell">
       <header class="topbar">
-        <button class="ghost" data-act="back">返回</button>
+        <button class="ghost" data-act="back">${t('editor.back')}</button>
         <input class="title-input" value="${file.title.replaceAll('"', '&quot;')}" />
-        <span class="save-state" data-save>已保存</span>
+        <span class="save-state" data-save>${t('editor.saved')}</span>
         <span class="save-path" data-path></span>
         <div class="spacer"></div>
-        ${isMarkdown ? '<button class="ghost" data-act="preview">预览</button>' : ''}
-        <button class="ghost" data-act="export">导出文本</button>
-        <button class="primary" data-act="save">保存</button>
+        ${isMarkdown ? `<button class="ghost" data-act="preview">${t('editor.preview')}</button>` : ''}
+        <button class="ghost" data-act="export">${t('editor.exportText')}</button>
+        <button class="primary" data-act="save">${t('editor.save')}</button>
       </header>
       <div class="text-wrap">
         <textarea class="text-editor" data-text spellcheck="false"></textarea>
@@ -104,7 +105,7 @@ export function renderText(root: HTMLElement, host: EditorHost): () => void {
   let showingPreview = false
 
   const { persist, schedule } = editorSave(host, saveState, () => {
-    file.title = titleInput.value.trim() || '未命名文本'
+    file.title = titleInput.value.trim() || t('untitled.text')
     file.textDoc = { text: editor.value, encoding: file.textDoc?.encoding ?? 'utf-8' }
   })
 
@@ -112,7 +113,7 @@ export function renderText(root: HTMLElement, host: EditorHost): () => void {
     showingPreview = on
     editor.hidden = on
     preview.hidden = !on
-    if (previewBtn) previewBtn.textContent = on ? '编辑' : '预览'
+    if (previewBtn) previewBtn.textContent = on ? t('editor.edit') : t('editor.preview')
     if (on) preview.innerHTML = renderMarkdown(editor.value)
   }
 

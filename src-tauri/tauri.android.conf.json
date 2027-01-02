@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "identifier": "com.qingjian.mobile",
   "app": {
-    "windows": [{ "title": "青简" }]
+    "windows": [{ "title": "Qingjian" }]
   },
   "bundle": {
     "fileAssociations": []

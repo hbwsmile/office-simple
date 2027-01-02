@@ -1,4 +1,5 @@
 import type { ReadingPosition } from './document-tabs.ts'
+import { t } from './i18n.ts'
 
 export function createOutline(root: HTMLElement, stage: HTMLElement, position: ReadingPosition) {
   const compact = matchMedia('(max-width: 800px), (max-width: 1024px) and (pointer: coarse)')
@@ -8,15 +9,15 @@ export function createOutline(root: HTMLElement, stage: HTMLElement, position: R
   toggle.innerHTML = `<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor"
     stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
     <path d="M2 4h1m4 0h11M2 10h1m4 0h11M2 16h1m4 0h11"/>
-  </svg>目录`
+  </svg>${t('outline.toggle')}`
   root.querySelector('.toolbar')!.prepend(toggle)
 
   const layout = document.createElement('div')
   layout.className = 'outline-layout'
   layout.innerHTML = `
     <div class="outline-shade" hidden></div>
-    <aside id="document-outline" aria-label="目录大纲">
-      <header><strong>目录大纲</strong><button aria-label="收起目录" title="收起目录">×</button></header>
+    <aside id="document-outline" aria-label="${t('outline.panel')}">
+      <header><strong>${t('outline.panel')}</strong><button aria-label="${t('outline.collapse')}" title="${t('outline.collapse')}">×</button></header>
       <p class="outline-message" role="status" hidden></p>
       <div class="outline-list"></div>
     </aside>`

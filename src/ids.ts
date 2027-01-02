@@ -1,4 +1,5 @@
 import { desktopInvoke, isAndroidApp } from './desktop.ts'
+import { t } from './i18n.ts'
 
 export function uid(prefix = 'id'): string {
   return `${prefix}_${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36).slice(-4)}`
@@ -31,7 +32,7 @@ export async function downloadBlob(blob: Blob, filename: string): Promise<void> 
       })
     } catch (err) {
       console.error(err)
-      alert('导出失败，请检查保存位置和可用空间。')
+      alert(t('dialog.exportFailed'))
     }
     return
   }

@@ -21,23 +21,29 @@ Qingjian uses the Tauri 2 Android target and shares the Chinese editor with the 
 
 - The home screen can open DOCX, XLSX, and PPTX files directly. You can also create a document, spreadsheet, or presentation, or open text, PDF, and images.
 - Swipe the toolbar left or right to see more actions. In a spreadsheet, tap to select a cell, then tap again or tap the formula bar to enter content. In a presentation, you can drag objects and drag a corner to resize; during a slideshow, tap to turn pages and to exit.
-- **保存** (Save) and autosave both write a copy into Qingjian’s app directory on the phone and do not overwrite the imported original. Use **导出** (Export) to save an Office file or text file elsewhere with the system file picker. PDFs and images are view-only. Before clearing app data or uninstalling, export any files you need to keep.
+- **Save** and autosave both write a copy into Qingjian’s app directory on the phone and do not overwrite the imported original. Use **Export** to save an Office file or text file elsewhere with the system file picker. PDFs and images are view-only. Before clearing app data or uninstalling, export any files you need to keep.
 
 ## Open and save
 
-> **Back up important files first.** When you open an Office or text file from File Explorer, Qingjian may write back to the original file as soon as it opens. Complex layout, animations, and similar features may be lost, and XLSX reads only the first worksheet. To keep the original, create a blank document, spreadsheet, or presentation from the home screen, then click **导入** (Import). For text, click **打开文本** (Open text) from the home screen.
+> **Back up important files first.** When you open an Office or text file from File Explorer, Qingjian may write back to the original file as soon as it opens. Complex layout, animations, and similar features may be lost, and XLSX reads only the first worksheet. To keep the original, create a blank document, spreadsheet, or presentation from the home screen, then click **Import**. For text, click **Open text** from the home screen.
 
 After installation, right-click a copy of the file → **打开方式** (Open with) → **选择其他应用** (Choose another app) → **Qingjian（青简）**. Choose **始终** (Always) so you can double-click to open files of the same type. You can also set this by extension in Windows **设置 → 应用 → 默认应用** (Settings → Apps → Default apps).
 
-On the Windows desktop home screen, click **设为默认打开方式** (Set as default open method). Qingjian registers every format it can open: DOCX, XLSX, PPTX, MD, TXT, LOG, CSV, JSON, XML, YML, YAML, INI, CFG, PDF, PNG, JPG, JPEG, GIF, WEBP, BMP, and `.qj`. Where Windows allows it, Qingjian also becomes the default open method for those extensions. Windows 10 often blocks a silent default change. In that case Qingjian still completes the registration the system allows, then opens the Windows default-apps page for Qingjian. The home screen lists which extensions are already the default and which still need confirmation. The installer registers the same extensions so a fresh install can associate them. Finishing setup does not mean Qingjian is already the default if Windows still requires confirmation.
+On the Windows desktop home screen, click **Set as default open method**. Qingjian registers every format it can open: DOCX, XLSX, PPTX, MD, TXT, LOG, CSV, JSON, XML, YML, YAML, INI, CFG, PDF, PNG, JPG, JPEG, GIF, WEBP, BMP, and `.qj`. Where Windows allows it, Qingjian also becomes the default open method for those extensions. Windows 10 often blocks a silent default change. In that case Qingjian still completes the registration the system allows, then opens the Windows default-apps page for Qingjian. The home screen lists which extensions are already the default and which still need confirmation. The installer registers the same extensions so a fresh install can associate them. Finishing setup does not mean Qingjian is already the default if Windows still requires confirmation.
 
-The desktop version saves files in the local directory shown on the home screen, using the `.qj` format. If the top of the editor shows **保存到** (Save to), check the write-back path. The web version stores data only in the current browser’s IndexedDB. When sharing a document, spreadsheet, or presentation, use the editor’s **导出** (Export) button.
+## Language and About
+
+The interface starts in English. Use the **English** and **中文** switch on the home screen, About view, or file-tab bar to change the menus, dialogs, and default-open action. Qingjian remembers the choice. Text you typed in a document stays as you wrote it.
+
+Click **About** to see the product name and the version from the current app build.
+
+The desktop version saves files in the local directory shown on the home screen, using the `.qj` format. If the top of the editor shows **Save to**, check the write-back path. The web version stores data only in the current browser’s IndexedDB. When sharing a document, spreadsheet, or presentation, use the editor’s **Export** button.
 
 ## File tabs, outline, and image controls (current source version)
 
-- Click **首页** (Home) at the top to keep opening other files, click a tab to switch, and click **×** to close a tab; this does not delete the file. Edits are saved before switching or closing; if saving fails, the current page is kept. The tab list is kept only for the current run.
-- Click **目录** (Outline) to expand or collapse the outline. Word documents generate an outline from **标题 1** (Heading 1) through **标题 6** (Heading 6). PDFs show embedded bookmarks, and you can also enter a page number to jump. Click an entry to go there; on a phone the outline collapses automatically.
-- When viewing an image, scroll the mouse wheel to zoom around the pointer, and hold the left button and drag to pan. On a phone, zoom with the toolbar, then swipe to look around after zooming in; tap **适应窗口** (Fit window) to restore the full image.
+- Click **Home** at the top to keep opening other files, click a tab to switch, and click **×** to close a tab; this does not delete the file. Edits are saved before switching or closing; if saving fails, the current page is kept. The tab list is kept only for the current run.
+- Click **Outline** to expand or collapse the outline. Word documents generate an outline from **Heading 1** through **Heading 6**. PDFs show embedded bookmarks, and you can also enter a page number to jump. Click an entry to go there; on a phone the outline collapses automatically.
+- When viewing an image, scroll the mouse wheel to zoom around the pointer, and hold the left button and drag to pan. On a phone, zoom with the toolbar, then swipe to look around after zooming in; tap **Fit window** to restore the full image.
 
 ## Supported formats
 

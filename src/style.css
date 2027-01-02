@@ -24,8 +24,28 @@ button, input, select { font: inherit; }
 button { cursor: pointer; }
 
 .home { max-width: 1080px; margin: 0 auto; padding: 40px 24px 64px; }
-.home-hero { margin-bottom: 28px; }
+.home-hero { margin-bottom: 28px; display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
 .brand-lockup { display: flex; gap: 16px; align-items: center; }
+.chrome-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.lang-switch {
+  display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden;
+  background: var(--paper-2);
+}
+.lang-switch button {
+  border: 0; background: transparent; padding: 6px 12px; color: var(--ink-soft);
+}
+.lang-switch button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.chrome-about, .about-view .ghost {
+  border: 1px solid var(--line); background: var(--paper-2); border-radius: 999px; padding: 6px 14px;
+}
+.about-view { max-width: 640px; margin: 0 auto; padding: 40px 24px 64px; }
+.about-hero { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 28px; }
+.about-kicker { margin: 0 0 6px; color: var(--ink-soft); }
+.about-view h1 { margin: 0; font-size: 36px; }
+.about-meta { display: grid; gap: 16px; margin: 0 0 24px; }
+.about-meta div { background: var(--paper-2); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.about-meta dt { color: var(--ink-soft); font-size: 13px; }
+.about-meta dd { margin: 4px 0 0; font-size: 22px; }
 .brand-mark {
   width: 56px; height: 56px; border-radius: 16px;
   display: grid; place-items: center;
@@ -296,7 +316,7 @@ button { cursor: pointer; }
   }
   .save-path:empty, .viewer-shell .spacer, .viewer-note { display: none; }
   .save-path:not(:empty) { order: 3; flex-basis: 100%; max-width: 100%; }
-  .viewer-shell .topbar::after { content: "只读"; color: var(--ink-soft); font-size: 13px; }
+  .viewer-shell .topbar::after { content: attr(data-readonly); color: var(--ink-soft); font-size: 13px; }
   .toolbar {
     flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; white-space: nowrap;
     background: var(--paper); scrollbar-width: thin;

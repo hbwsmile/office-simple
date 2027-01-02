@@ -1,6 +1,7 @@
 import { sourcePathLabel } from './desktop.ts'
 import type { ReadingPosition } from './document-tabs.ts'
 import { editorSave, type EditorHost } from './editor-save.ts'
+import { t } from './i18n.ts'
 import { downloadBlob, pickFile } from './ids.ts'
 import { exportDocx, importDocx } from './io.ts'
 import { createOutline } from './outline.ts'
@@ -13,41 +14,41 @@ export function renderWriter(root: HTMLElement, host: EditorHost, position: Read
   root.innerHTML = `
     <div class="editor-shell">
       <header class="topbar">
-        <button class="ghost" data-act="back">返回</button>
+        <button class="ghost" data-act="back">${t('editor.back')}</button>
         <input class="title-input" value="${file.title.replaceAll('"', '&quot;')}" />
-        <span class="save-state" data-save>已保存</span>
+        <span class="save-state" data-save>${t('editor.saved')}</span>
         <span class="save-path" data-path></span>
         <div class="spacer"></div>
-        <button class="ghost" data-act="import">导入 .docx</button>
-        <button class="ghost" data-act="export">导出 .docx</button>
-        <button class="primary" data-act="save">保存</button>
+        <button class="ghost" data-act="import">${t('editor.importDocx')}</button>
+        <button class="ghost" data-act="export">${t('editor.exportDocx')}</button>
+        <button class="primary" data-act="save">${t('editor.save')}</button>
       </header>
       <div class="toolbar" data-toolbar>
-        <button data-cmd="undo" title="撤销">撤销</button>
-        <button data-cmd="redo" title="重做">重做</button>
+        <button data-cmd="undo" title="${t('editor.undo')}">${t('editor.undo')}</button>
+        <button data-cmd="redo" title="${t('editor.redo')}">${t('editor.redo')}</button>
         <span class="sep"></span>
         <select data-block>
-          <option value="p">正文</option>
-          <option value="h1">标题 1</option>
-          <option value="h2">标题 2</option>
-          <option value="h3">标题 3</option>
-          <option value="h4">标题 4</option>
-          <option value="h5">标题 5</option>
-          <option value="h6">标题 6</option>
+          <option value="p">${t('editor.body')}</option>
+          <option value="h1">${t('editor.heading', { level: 1 })}</option>
+          <option value="h2">${t('editor.heading', { level: 2 })}</option>
+          <option value="h3">${t('editor.heading', { level: 3 })}</option>
+          <option value="h4">${t('editor.heading', { level: 4 })}</option>
+          <option value="h5">${t('editor.heading', { level: 5 })}</option>
+          <option value="h6">${t('editor.heading', { level: 6 })}</option>
         </select>
-        <button data-cmd="bold"><b>加粗</b></button>
-        <button data-cmd="italic"><i>斜体</i></button>
-        <button data-cmd="underline"><u>下划线</u></button>
+        <button data-cmd="bold"><b>${t('editor.bold')}</b></button>
+        <button data-cmd="italic"><i>${t('editor.italic')}</i></button>
+        <button data-cmd="underline"><u>${t('editor.underline')}</u></button>
         <span class="sep"></span>
-        <button data-cmd="insertUnorderedList">项目符号</button>
-        <button data-cmd="insertOrderedList">编号</button>
+        <button data-cmd="insertUnorderedList">${t('editor.bullets')}</button>
+        <button data-cmd="insertOrderedList">${t('editor.numbers')}</button>
         <span class="sep"></span>
-        <button data-cmd="justifyLeft">左对齐</button>
-        <button data-cmd="justifyCenter">居中</button>
-        <button data-cmd="justifyRight">右对齐</button>
+        <button data-cmd="justifyLeft">${t('editor.alignLeft')}</button>
+        <button data-cmd="justifyCenter">${t('editor.alignCenter')}</button>
+        <button data-cmd="justifyRight">${t('editor.alignRight')}</button>
         <span class="sep"></span>
-        <button data-act="table">插入表格</button>
-        <button data-act="image">插入图片</button>
+        <button data-act="table">${t('editor.insertTable')}</button>
+        <button data-act="image">${t('editor.insertImage')}</button>
       </div>
       <div class="paper-wrap">
         <article class="paper" contenteditable="true" data-paper></article>
@@ -70,7 +71,7 @@ export function renderWriter(root: HTMLElement, host: EditorHost, position: Read
     const next = [...paper.querySelectorAll<HTMLElement>('h1,h2,h3,h4,h5,h6')]
       .map(node => ({ node, title: node.textContent.trim() }))
       .filter(item => item.title)
-    outline.hint(next.length ? '' : '暂无标题。选中段落，在工具栏中设置“标题 1”等样式，即可生成目录。')
+    outline.hint(next.length ? '' : t('editor.outlineEmpty'))
     if (next.length === headings.length && next.every(({ node, title }, i) =>
       headings[i].node === node && headings[i].title === title)) return
     headings = next
@@ -87,7 +88,7 @@ export function renderWriter(root: HTMLElement, host: EditorHost, position: Read
   observer.observe(paper, { subtree: true, childList: true, characterData: true })
 
   const { persist, schedule } = editorSave(host, saveState, () => {
-    file.title = titleInput.value.trim() || '未命名文档'
+    file.title = titleInput.value.trim() || t('untitled.writer')
     file.writer = { html: sanitizeHtml(paper.innerHTML) }
   })
 
@@ -116,7 +117,7 @@ export function renderWriter(root: HTMLElement, host: EditorHost, position: Read
         const reader = new FileReader()
         reader.onload = () => {
           if (!paper.isConnected) return
-          cmd('insertHTML', `<img src="${String(reader.result)}" alt="插图" />`)
+          cmd('insertHTML', `<img src="${String(reader.result)}" alt="${t('editor.imageAlt')}" />`)
         }
         reader.readAsDataURL(picked)
       })

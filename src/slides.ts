@@ -1,5 +1,6 @@
 import { sourcePathLabel } from './desktop.ts'
 import { editorSave, type EditorHost } from './editor-save.ts'
+import { t } from './i18n.ts'
 import { downloadBlob, pickFile, uid } from './ids.ts'
 import { exportPptx, importPptx } from './io.ts'
 import type { Slide, SlideEl, SlideElKind } from './types.ts'
@@ -41,7 +42,7 @@ function makeEl(slide: Slide, kind: SlideElKind): SlideEl {
     id: uid('el'),
     kind,
     ...box,
-    text: kind === 'text' ? '双击编辑文字' : '',
+    text: kind === 'text' ? t('slide.doubleClick') : '',
     fill: kind === 'text' ? 'transparent' : '#2f6f5e',
     color: kind === 'text' ? '#1e3d36' : '#f7f1e6',
     fontSize: kind === 'text' ? 22 : 16,
@@ -61,32 +62,32 @@ export function renderSlides(root: HTMLElement, host: EditorHost): () => void {
   root.innerHTML = `
     <div class="editor-shell">
       <header class="topbar">
-        <button class="ghost" data-act="back">返回</button>
+        <button class="ghost" data-act="back">${t('editor.back')}</button>
         <input class="title-input" value="${file.title.replaceAll('"', '&quot;')}" />
-        <span class="save-state" data-save>已保存</span>
+        <span class="save-state" data-save>${t('editor.saved')}</span>
         <span class="save-path" data-path></span>
         <div class="spacer"></div>
-        <button class="ghost" data-act="import">导入 .pptx</button>
-        <button class="ghost" data-act="export">导出 .pptx</button>
-        <button class="ghost" data-act="present">放映</button>
-        <button class="primary" data-act="save">保存</button>
+        <button class="ghost" data-act="import">${t('editor.importPptx')}</button>
+        <button class="ghost" data-act="export">${t('editor.exportPptx')}</button>
+        <button class="ghost" data-act="present">${t('editor.present')}</button>
+        <button class="primary" data-act="save">${t('editor.save')}</button>
       </header>
       <div class="toolbar">
-        <button data-act="add-slide">新建幻灯片</button>
-        <button data-act="dup-slide">复制</button>
-        <button data-act="up-slide">上移</button>
-        <button data-act="down-slide">下移</button>
-        <button data-act="del-slide">删除幻灯片</button>
+        <button data-act="add-slide">${t('editor.addSlide')}</button>
+        <button data-act="dup-slide">${t('editor.dupSlide')}</button>
+        <button data-act="up-slide">${t('editor.moveUp')}</button>
+        <button data-act="down-slide">${t('editor.moveDown')}</button>
+        <button data-act="del-slide">${t('editor.delSlide')}</button>
         <span class="sep"></span>
-        <button data-add="text">文本框</button>
-        <button data-add="rect">矩形</button>
-        <button data-add="ellipse">椭圆</button>
-        <button data-add="triangle">三角形</button>
-        <button data-act="del-el">删除对象</button>
+        <button data-add="text">${t('editor.textBox')}</button>
+        <button data-add="rect">${t('editor.rect')}</button>
+        <button data-add="ellipse">${t('editor.ellipse')}</button>
+        <button data-add="triangle">${t('editor.triangle')}</button>
+        <button data-act="del-el">${t('editor.delEl')}</button>
         <span class="sep"></span>
-        <label class="color-lab">填充 <input type="color" data-fill value="#2f6f5e" /></label>
-        <label class="color-lab">文字 <input type="color" data-color value="#1e3d36" /></label>
-        <label class="color-lab">背景 <input type="color" data-bg value="#f7f1e6" /></label>
+        <label class="color-lab">${t('editor.fill')} <input type="color" data-fill value="#2f6f5e" /></label>
+        <label class="color-lab">${t('editor.fontColor')} <input type="color" data-color value="#1e3d36" /></label>
+        <label class="color-lab">${t('editor.background')} <input type="color" data-bg value="#f7f1e6" /></label>
       </div>
       <div class="slides-layout">
         <aside class="slide-list" data-list></aside>
@@ -94,11 +95,11 @@ export function renderSlides(root: HTMLElement, host: EditorHost): () => void {
       </div>
       <div class="present-layer hidden" data-present>
         <div class="present-stage" data-present-stage></div>
-        <div class="present-hint">方向键翻页，Esc 退出</div>
+        <div class="present-hint">${t('editor.presentHint')}</div>
         <div class="present-controls">
-          <button class="ghost" data-act="previous">上一页</button>
-          <button class="ghost" data-act="next">下一页</button>
-          <button class="ghost" data-act="stop">退出</button>
+          <button class="ghost" data-act="previous">${t('editor.prevPage')}</button>
+          <button class="ghost" data-act="next">${t('editor.nextPage')}</button>
+          <button class="ghost" data-act="stop">${t('editor.exitPresent')}</button>
         </div>
       </div>
     </div>
@@ -114,7 +115,7 @@ export function renderSlides(root: HTMLElement, host: EditorHost): () => void {
   pathEl.textContent = sourcePathLabel(file)
 
   const { persist, schedule } = editorSave(host, saveState, () => {
-    file.title = titleInput.value.trim() || '未命名演示'
+    file.title = titleInput.value.trim() || t('untitled.slides')
     file.slides = doc
   })
 
@@ -175,7 +176,7 @@ export function renderSlides(root: HTMLElement, host: EditorHost): () => void {
         const btn = document.createElement('button')
         btn.className = `thumb${i === index ? ' active' : ''}`
         btn.innerHTML = `<span>${i + 1}</span><em></em>`
-        btn.querySelector('em')!.textContent = slide.elements.find((el) => el.text)?.text || '空白幻灯片'
+        btn.querySelector('em')!.textContent = slide.elements.find((el) => el.text)?.text || t('editor.blankSlide')
         btn.onclick = () => {
           index = i
           selected = null
