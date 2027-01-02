@@ -222,7 +222,7 @@
                 <RegistryKey Root="HKMU" Key="Software\RegisteredApplications">
                     <RegistryValue Type="string" Name="Qingjian" Value="Software\Qingjian\Capabilities" />
                 </RegistryKey>
-                <!-- Office types: available handler only. Do not replace an existing default. -->
+                <!-- Register every supported type so a fresh install can associate it. Do not claim Qingjian is already the default. -->
                 <RegistryKey Root="HKMU" Key="Software\Classes\Qingjian.docx">
                     <RegistryValue Type="string" Value="Word document" />
                     <RegistryKey Key="DefaultIcon">

@@ -1,5 +1,5 @@
 import { createFile, deleteFile, desktopStorageDir, listFiles } from './db.ts'
-import { isAndroidApp, isDesktopApp } from './desktop.ts'
+import { desktopInvoke, isAndroidApp, isDesktopApp } from './desktop.ts'
 import { formatTime, pickFile } from './ids.ts'
 import { createTextFromBrowserFile, createViewerFromBrowserFile } from './media.ts'
 import { importOfficeFile, runWithOpenHint } from './open-disk.ts'
@@ -81,6 +81,14 @@ export async function renderHome(root: HTMLElement, host: HomeHost): Promise<voi
       <button class="open-office" data-open="office">
         ${icon('office')} 打开 Office 文件 <span>DOCX · XLSX · PPTX</span>
       </button>
+      ${desktop ? `
+      <section class="default-assoc">
+        <button class="set-default-assoc" data-set-default type="button">
+          <strong>设为默认打开方式</strong>
+          <span>注册青简支持的全部格式，并在 Windows 允许时设为默认打开</span>
+        </button>
+        <p class="assoc-result" data-assoc-result hidden></p>
+      </section>` : ''}
       <section class="recent">
         <div class="recent-head">
           <h2>最近文件</h2>
@@ -154,6 +162,28 @@ export async function renderHome(root: HTMLElement, host: HomeHost): Promise<voi
       await host.onOpen(file)
     })
   }
+
+  const setDefault = root.querySelector<HTMLButtonElement>('[data-set-default]')
+  const assocResult = root.querySelector<HTMLElement>('[data-assoc-result]')
+  setDefault?.addEventListener('click', async () => {
+    if (!assocResult) return
+    setDefault.disabled = true
+    assocResult.hidden = false
+    assocResult.textContent = '正在注册文件关联…'
+    try {
+      const result = await desktopInvoke<{
+        becameDefault: string[]
+        needsConfirmation: string[]
+        openedSettings: boolean
+        message: string
+      }>('set_default_associations')
+      assocResult.textContent = result.message
+    } catch (err) {
+      assocResult.textContent = err instanceof Error ? err.message : '无法设置默认打开方式'
+    } finally {
+      setDefault.disabled = false
+    }
+  })
 
   root.querySelector('[data-open="office"]')!.addEventListener('click', async () => {
     const picked = await pickFile(OFFICE_ACCEPT)

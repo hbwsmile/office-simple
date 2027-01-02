@@ -4,6 +4,8 @@ use std::path::{Path, PathBuf};
 use tauri::Manager;
 #[cfg(desktop)]
 use {serde::Serialize, std::collections::HashSet, std::sync::Mutex, tauri::Emitter};
+#[cfg(desktop)]
+mod file_assoc;
 
 #[cfg(desktop)]
 struct OpenQueue(Mutex<Vec<String>>);
@@ -245,6 +247,12 @@ fn read_disk_file(app: tauri::AppHandle, path: String) -> Result<DiskFile, Strin
 
 #[cfg(desktop)]
 #[tauri::command]
+fn set_default_associations() -> Result<file_assoc::DefaultAssocResult, String> {
+  file_assoc::set_as_default_open_method()
+}
+
+#[cfg(desktop)]
+#[tauri::command]
 fn write_disk_file(app: tauri::AppHandle, path: String, bytes: Vec<u8>) -> Result<(), String> {
   let resolved = normalize_path(&path)?;
   let state = app.state::<AllowedWrites>();
@@ -326,7 +334,9 @@ pub fn run() {
       #[cfg(desktop)]
       read_disk_file,
       #[cfg(desktop)]
-      write_disk_file
+      write_disk_file,
+      #[cfg(desktop)]
+      set_default_associations
     ])
     .run(tauri::generate_context!())
     .expect("error while building tauri application");

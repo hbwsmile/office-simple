@@ -51,6 +51,19 @@ button { cursor: pointer; }
 .create-card.image { border-top: 4px solid #3d6a8a; }
 .create-card.text { border-top: 4px solid #4d635c; }
 
+.default-assoc { margin-top: 16px; }
+.set-default-assoc {
+  width: 100%; text-align: left; border: 1px solid var(--line); background: var(--paper-2);
+  border-radius: 18px; padding: 18px 22px; box-shadow: var(--shadow); border-top: 4px solid var(--pine);
+}
+.set-default-assoc strong { display: block; font-size: 20px; margin-bottom: 6px; }
+.set-default-assoc span { color: var(--ink-soft); }
+.set-default-assoc:disabled { opacity: 0.7; cursor: wait; }
+.assoc-result {
+  margin: 10px 0 0; padding: 12px 14px; background: var(--paper-2);
+  border: 1px solid var(--line); border-radius: 14px; color: var(--ink);
+}
+
 .recent { margin-top: 36px; }
 .recent-head { display: flex; justify-content: space-between; align-items: baseline; }
 .recent h2 { margin: 0 0 12px; }
