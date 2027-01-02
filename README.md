@@ -6,7 +6,7 @@
 
 With Qingjian, open your document and start editing. Free. No sign-in. No ads.
 
-Qingjian runs locally on your device. Your documents stay on your device, and Qingjian does not upload them to the cloud. You stay in control of your files. The code is fully open source under the Apache License 2.0, so you can inspect it.
+Qingjian runs locally on your device. Your documents stay on your device, and Qingjian does not upload them to the cloud. You stay in control of your files. The code is fully open source, with no backdoor, under the Apache License 2.0, so you can inspect it.
 
 Five minutes before your meeting, a revised quote lands in your inbox. Check the price in the PDF, adjust your budget, and update your slides. All without switching apps.
 
